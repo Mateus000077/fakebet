@@ -1,5 +1,11 @@
 {
- "em": 1798079400000,
+ "em": 1798082000000,
+ "buscas": {
+  "carioca": 1798082000000,
+  "mesa-ttbl": 1798082000000,
+  "paulistao": 1798082000000,
+  "tenis-united-cup": 1798082000000
+ },
  "ligas": {
   "brasileirao": {
    "esp": "futebol",
