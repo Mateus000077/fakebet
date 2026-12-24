@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /contas/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.saldo is number && request.resource.data.nome is string && request.resource.data.senha is string;
+    }
+    match /{col}/{id} {
+      allow read, create, update: if col in ['apostas', 'transf', 'mesas', 'salas', 'bacap', 'bacrod', 'rolap', 'rolrod'];
+      allow delete: if col in ['bacap', 'bacrod'];
+    }
+  }
+}

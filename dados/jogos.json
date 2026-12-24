@@ -1,0 +1,2121 @@
+{
+ "em": 1798079400000,
+ "ligas": {
+  "brasileirao": {
+   "esp": "futebol",
+   "jogos": {
+    "br27-1-1": {
+     "casa": "Fluminense",
+     "fora": "Mirassol",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-10": {
+     "casa": "Vila Nova",
+     "fora": "Flamengo",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-2": {
+     "casa": "Vasco",
+     "fora": "Corinthians",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-3": {
+     "casa": "Palmeiras",
+     "fora": "Fortaleza",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-4": {
+     "casa": "São Paulo",
+     "fora": "Bahia",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-5": {
+     "casa": "Novorizontino",
+     "fora": "Coritiba",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-6": {
+     "casa": "Atlético-MG",
+     "fora": "Juventude",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-7": {
+     "casa": "Grêmio",
+     "fora": "Red Bull Bragantino",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-8": {
+     "casa": "Athletico-PR",
+     "fora": "Santos",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    },
+    "br27-1-9": {
+     "casa": "Vitória",
+     "fora": "Cruzeiro",
+     "ini": "2027-01-27T22:00:00Z",
+     "semHora": true,
+     "status": "agendado"
+    }
+   },
+   "liga": "Brasileirão Série A",
+   "ord": 8
+  },
+  "bundesliga": {
+   "esp": "futebol",
+   "jogos": {
+    "sr-72513400": {
+     "casa": "Borussia Dortmund",
+     "fora": "Mainz",
+     "ini": "2027-01-08T19:30:00Z",
+     "p": [
+      58,
+      21.7,
+      20.3
+     ],
+     "status": "agendado"
+    },
+    "sr-72513402": {
+     "casa": "Stuttgart",
+     "fora": "Augsburg",
+     "ini": "2027-01-09T14:30:00Z",
+     "p": [
+      52,
+      21.5,
+      26.5
+     ],
+     "status": "agendado"
+    },
+    "sr-72513404": {
+     "casa": "Hoffenheim",
+     "fora": "Elversberg",
+     "ini": "2027-01-09T14:30:00Z",
+     "p": [
+      57.3,
+      20.7,
+      22
+     ],
+     "status": "agendado"
+    },
+    "sr-72513406": {
+     "casa": "Eintracht Frankfurt",
+     "fora": "Schalke 04",
+     "ini": "2027-01-09T14:30:00Z",
+     "p": [
+      60.5,
+      20.5,
+      19
+     ],
+     "status": "agendado"
+    },
+    "sr-72513408": {
+     "casa": "Borussia M'gladbach",
+     "fora": "Bayern de Munique",
+     "ini": "2027-01-09T17:30:00Z",
+     "p": [
+      12.3,
+      14.8,
+      72.9
+     ],
+     "status": "agendado"
+    },
+    "sr-72513410": {
+     "casa": "Hamburgo",
+     "fora": "Bayer Leverkusen",
+     "ini": "2027-01-10T16:30:00Z",
+     "p": [
+      15.8,
+      17.9,
+      66.3
+     ],
+     "status": "agendado"
+    },
+    "sr-72513412": {
+     "casa": "Colônia",
+     "fora": "Freiburg",
+     "ini": "2027-01-09T14:30:00Z",
+     "p": [
+      31.6,
+      26.2,
+      42.2
+     ],
+     "status": "agendado"
+    },
+    "sr-72513414": {
+     "casa": "Werder Bremen",
+     "fora": "Union Berlin",
+     "ini": "2027-01-10T14:30:00Z",
+     "p": [
+      60.6,
+      21,
+      18.4
+     ],
+     "status": "agendado"
+    },
+    "sr-72513416": {
+     "casa": "Paderborn",
+     "fora": "RB Leipzig",
+     "ini": "2027-01-09T14:30:00Z",
+     "p": [
+      19.2,
+      19.2,
+      61.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72513420": {
+     "casa": "RB Leipzig",
+     "fora": "Stuttgart",
+     "ini": "2027-01-12T17:30:00Z",
+     "p": [
+      55.2,
+      20.2,
+      24.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72513424": {
+     "casa": "Augsburg",
+     "fora": "Borussia M'gladbach",
+     "ini": "2027-01-12T19:30:00Z",
+     "status": "agendado"
+    },
+    "sr-72513426": {
+     "casa": "Mainz",
+     "fora": "Hoffenheim",
+     "ini": "2027-01-12T19:30:00Z",
+     "status": "agendado"
+    },
+    "sr-72513430": {
+     "casa": "Colônia",
+     "fora": "Borussia Dortmund",
+     "ini": "2027-01-12T19:30:00Z",
+     "status": "agendado"
+    }
+   },
+   "liga": "Bundesliga",
+   "ord": 4
+  },
+  "carioca": {
+   "esp": "futebol",
+   "jogos": {
+    "rj27-1": {
+     "casa": "Nova Iguaçu",
+     "fora": "Americano",
+     "ini": "2027-01-13T20:00:00Z",
+     "p": [
+      47,
+      29,
+      24
+     ],
+     "status": "agendado"
+    },
+    "rj27-10": {
+     "casa": "Botafogo",
+     "fora": "Bangu",
+     "ini": "2027-01-17T19:00:00Z",
+     "p": [
+      71,
+      19,
+      10
+     ],
+     "status": "agendado"
+    },
+    "rj27-11": {
+     "casa": "Portuguesa-RJ",
+     "fora": "Flamengo",
+     "ini": "2027-01-17T21:00:00Z",
+     "p": [
+      9,
+      18,
+      73
+     ],
+     "status": "agendado"
+    },
+    "rj27-12": {
+     "casa": "Boavista",
+     "fora": "Vasco",
+     "ini": "2027-01-17T23:30:00Z",
+     "p": [
+      16,
+      25,
+      59
+     ],
+     "status": "agendado"
+    },
+    "rj27-13": {
+     "casa": "Volta Redonda",
+     "fora": "Boavista",
+     "ini": "2027-01-19T22:00:00Z",
+     "p": [
+      48,
+      29,
+      23
+     ],
+     "status": "agendado"
+    },
+    "rj27-14": {
+     "casa": "Sampaio Corrêa-RJ",
+     "fora": "Fluminense",
+     "ini": "2027-01-20T00:30:00Z",
+     "p": [
+      13,
+      22,
+      65
+     ],
+     "status": "agendado"
+    },
+    "rj27-15": {
+     "casa": "Portuguesa-RJ",
+     "fora": "Nova Iguaçu",
+     "ini": "2027-01-20T20:00:00Z",
+     "p": [
+      38,
+      32,
+      30
+     ],
+     "status": "agendado"
+    },
+    "rj27-16": {
+     "casa": "Vasco",
+     "fora": "Botafogo",
+     "ini": "2027-01-20T22:00:00Z",
+     "p": [
+      36,
+      30,
+      34
+     ],
+     "status": "agendado"
+    },
+    "rj27-17": {
+     "casa": "Americano",
+     "fora": "Flamengo",
+     "ini": "2027-01-21T00:30:00Z",
+     "p": [
+      8,
+      17,
+      75
+     ],
+     "status": "agendado"
+    },
+    "rj27-18": {
+     "casa": "Bangu",
+     "fora": "Madureira",
+     "ini": "2027-01-21T22:00:00Z",
+     "p": [
+      35,
+      32,
+      33
+     ],
+     "status": "agendado"
+    },
+    "rj27-2": {
+     "casa": "Botafogo",
+     "fora": "Sampaio Corrêa-RJ",
+     "ini": "2027-01-13T22:00:00Z",
+     "p": [
+      71,
+      19,
+      10
+     ],
+     "status": "agendado"
+    },
+    "rj27-3": {
+     "casa": "Fluminense",
+     "fora": "Volta Redonda",
+     "ini": "2027-01-13T22:00:00Z",
+     "p": [
+      70,
+      20,
+      10
+     ],
+     "status": "agendado"
+    },
+    "rj27-4": {
+     "casa": "Vasco",
+     "fora": "Madureira",
+     "ini": "2027-01-14T00:30:00Z",
+     "p": [
+      67,
+      21,
+      12
+     ],
+     "status": "agendado"
+    },
+    "rj27-5": {
+     "casa": "Bangu",
+     "fora": "Portuguesa-RJ",
+     "ini": "2027-01-14T22:00:00Z",
+     "p": [
+      36,
+      32,
+      32
+     ],
+     "status": "agendado"
+    },
+    "rj27-6": {
+     "casa": "Flamengo",
+     "fora": "Boavista",
+     "ini": "2027-01-15T00:30:00Z",
+     "p": [
+      78,
+      15,
+      7
+     ],
+     "status": "agendado"
+    },
+    "rj27-7": {
+     "casa": "Americano",
+     "fora": "Sampaio Corrêa-RJ",
+     "ini": "2027-01-16T21:30:00Z",
+     "p": [
+      36,
+      32,
+      32
+     ],
+     "status": "agendado"
+    },
+    "rj27-8": {
+     "casa": "Madureira",
+     "fora": "Volta Redonda",
+     "ini": "2027-01-16T21:30:00Z",
+     "p": [
+      34,
+      31,
+      35
+     ],
+     "status": "agendado"
+    },
+    "rj27-9": {
+     "casa": "Nova Iguaçu",
+     "fora": "Fluminense",
+     "ini": "2027-01-16T21:30:00Z",
+     "p": [
+      14,
+      23,
+      63
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "Carioca",
+   "ord": 10
+  },
+  "champions-league": {
+   "esp": "futebol",
+   "jogos": {
+    "sr-74166086": {
+     "casa": "Bodø/Glimt",
+     "fora": "Atlético de Madrid",
+     "ini": "2027-01-19T17:45:00Z",
+     "p": [
+      27.6,
+      25.1,
+      47.3
+     ],
+     "status": "agendado"
+    },
+    "sr-74166088": {
+     "casa": "Galatasaray",
+     "fora": "Feyenoord",
+     "ini": "2027-01-19T17:45:00Z",
+     "p": [
+      60.2,
+      20.5,
+      19.3
+     ],
+     "status": "agendado"
+    },
+    "sr-74166090": {
+     "casa": "AEK Atenas",
+     "fora": "Roma",
+     "ini": "2027-01-19T20:00:00Z",
+     "p": [
+      23.2,
+      22.3,
+      54.5
+     ],
+     "status": "agendado"
+    },
+    "sr-74166092": {
+     "casa": "Aston Villa",
+     "fora": "Borussia Dortmund",
+     "ini": "2027-01-19T20:00:00Z",
+     "p": [
+      47.2,
+      25.2,
+      27.6
+     ],
+     "status": "agendado"
+    },
+    "sr-74166094": {
+     "casa": "Inter de Milão",
+     "fora": "Liverpool",
+     "ini": "2027-01-19T20:00:00Z",
+     "p": [
+      41.2,
+      24.3,
+      34.5
+     ],
+     "status": "agendado"
+    },
+    "sr-74166096": {
+     "casa": "Porto",
+     "fora": "Slavia Praga",
+     "ini": "2027-01-19T20:00:00Z",
+     "p": [
+      61.9,
+      20.7,
+      17.4
+     ],
+     "status": "agendado"
+    },
+    "sr-74166098": {
+     "casa": "Lille",
+     "fora": "Slovan Bratislava",
+     "ini": "2027-01-19T20:00:00Z",
+     "p": [
+      85.3,
+      9.9,
+      4.8
+     ],
+     "status": "agendado"
+    },
+    "sr-74166100": {
+     "casa": "Real Madrid",
+     "fora": "LASK",
+     "ini": "2027-01-19T20:00:00Z",
+     "p": [
+      87.2,
+      7.8,
+      5
+     ],
+     "status": "agendado"
+    },
+    "sr-74166102": {
+     "casa": "Stuttgart",
+     "fora": "Club Brugge",
+     "ini": "2027-01-19T20:00:00Z",
+     "p": [
+      48.9,
+      23,
+      28.1
+     ],
+     "status": "agendado"
+    },
+    "sr-74166104": {
+     "casa": "Fenerbahçe",
+     "fora": "Villarreal",
+     "ini": "2027-01-20T17:45:00Z",
+     "p": [
+      40.8,
+      26.2,
+      33
+     ],
+     "status": "agendado"
+    },
+    "sr-74166106": {
+     "casa": "Sabah",
+     "fora": "Napoli",
+     "ini": "2027-01-20T17:45:00Z",
+     "status": "agendado"
+    },
+    "sr-74166108": {
+     "casa": "Como",
+     "fora": "Paris Saint-Germain",
+     "ini": "2027-01-20T20:00:00Z",
+     "status": "agendado"
+    },
+    "sr-74166110": {
+     "casa": "Manchester United",
+     "fora": "Bayern de Munique",
+     "ini": "2027-01-20T20:00:00Z",
+     "status": "agendado"
+    },
+    "sr-74166112": {
+     "casa": "RB Leipzig",
+     "fora": "Shakhtar Donetsk",
+     "ini": "2027-01-20T20:00:00Z",
+     "status": "agendado"
+    },
+    "sr-74166114": {
+     "casa": "Lens",
+     "fora": "Manchester City",
+     "ini": "2027-01-20T20:00:00Z",
+     "status": "agendado"
+    },
+    "sr-74166116": {
+     "casa": "Real Betis",
+     "fora": "Arsenal",
+     "ini": "2027-01-20T20:00:00Z",
+     "status": "agendado"
+    },
+    "sr-74166118": {
+     "casa": "Sporting",
+     "fora": "Barcelona",
+     "ini": "2027-01-20T20:00:00Z",
+     "status": "agendado"
+    },
+    "sr-74166120": {
+     "casa": "Viking",
+     "fora": "PSV",
+     "ini": "2027-01-20T20:00:00Z",
+     "status": "agendado"
+    }
+   },
+   "liga": "Champions League",
+   "ord": 6
+  },
+  "la-liga": {
+   "esp": "futebol",
+   "jogos": {
+    "sr-72478788": {
+     "casa": "Athletic Bilbao",
+     "fora": "Real Betis",
+     "gc": 2,
+     "gf": 1,
+     "ini": "2026-12-21T20:00:00Z",
+     "status": "encerrado"
+    },
+    "sr-72478806": {
+     "casa": "Real Betis",
+     "fora": "Alavés",
+     "ini": "2027-01-04T20:00:00Z",
+     "p": [
+      57.2,
+      22.7,
+      20.1
+     ],
+     "status": "agendado"
+    },
+    "sr-72478808": {
+     "casa": "Celta de Vigo",
+     "fora": "Deportivo La Coruña",
+     "ini": "2027-01-03T20:00:00Z",
+     "p": [
+      50.5,
+      26.6,
+      22.9
+     ],
+     "status": "agendado"
+    },
+    "sr-72478810": {
+     "casa": "Espanyol",
+     "fora": "Barcelona",
+     "ini": "2027-01-02T20:00:00Z",
+     "p": [
+      8.3,
+      12.3,
+      79.4
+     ],
+     "status": "agendado"
+    },
+    "sr-72478812": {
+     "casa": "Levante",
+     "fora": "Valencia",
+     "ini": "2027-01-02T15:15:00Z",
+     "p": [
+      36.8,
+      28.3,
+      34.9
+     ],
+     "status": "agendado"
+    },
+    "sr-72478814": {
+     "casa": "Málaga",
+     "fora": "Elche",
+     "ini": "2027-01-03T17:30:00Z",
+     "p": [
+      36.6,
+      26.8,
+      36.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72478816": {
+     "casa": "Racing Santander",
+     "fora": "Athletic Bilbao",
+     "ini": "2027-01-03T17:30:00Z",
+     "p": [
+      22.8,
+      22.8,
+      54.4
+     ],
+     "status": "agendado"
+    },
+    "sr-72478818": {
+     "casa": "Rayo Vallecano",
+     "fora": "Atlético de Madrid",
+     "ini": "2027-01-02T13:00:00Z",
+     "p": [
+      20.8,
+      24.1,
+      55.1
+     ],
+     "status": "agendado"
+    },
+    "sr-72478820": {
+     "casa": "Real Madrid",
+     "fora": "Getafe",
+     "ini": "2027-01-03T15:15:00Z",
+     "p": [
+      88.2,
+      7.9,
+      3.9
+     ],
+     "status": "agendado"
+    },
+    "sr-72478822": {
+     "casa": "Real Sociedad",
+     "fora": "Osasuna",
+     "ini": "2027-01-02T17:30:00Z",
+     "p": [
+      57.3,
+      23,
+      19.7
+     ],
+     "status": "agendado"
+    },
+    "sr-72478824": {
+     "casa": "Villarreal",
+     "fora": "Sevilla",
+     "ini": "2027-01-03T13:00:00Z",
+     "p": [
+      48.9,
+      24.8,
+      26.3
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "La Liga",
+   "ord": 2
+  },
+  "ligue-1": {
+   "esp": "futebol",
+   "jogos": {
+    "sr-72036364": {
+     "casa": "Brest",
+     "fora": "Olympique de Marselha",
+     "ini": "2027-01-02T16:00:00Z",
+     "p": [
+      36.1,
+      26.8,
+      37.1
+     ],
+     "status": "agendado"
+    },
+    "sr-72036366": {
+     "casa": "Le Mans",
+     "fora": "Lyon",
+     "ini": "2027-01-03T14:00:00Z",
+     "p": [
+      24,
+      26.6,
+      49.4
+     ],
+     "status": "agendado"
+    },
+    "sr-72036368": {
+     "casa": "Lens",
+     "fora": "Paris Saint-Germain",
+     "ini": "2027-01-03T19:45:00Z",
+     "p": [
+      20,
+      20.7,
+      59.3
+     ],
+     "status": "agendado"
+    },
+    "sr-72036370": {
+     "casa": "Lille",
+     "fora": "Strasbourg",
+     "ini": "2027-01-03T16:15:00Z",
+     "p": [
+      48.7,
+      26.7,
+      24.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72036372": {
+     "casa": "Lorient",
+     "fora": "Auxerre",
+     "ini": "2027-01-02T20:00:00Z",
+     "p": [
+      55,
+      25.3,
+      19.7
+     ],
+     "status": "agendado"
+    },
+    "sr-72036374": {
+     "casa": "Monaco",
+     "fora": "Nice",
+     "ini": "2027-01-02T20:00:00Z",
+     "p": [
+      48.4,
+      25.5,
+      26.1
+     ],
+     "status": "agendado"
+    },
+    "sr-72036376": {
+     "casa": "Paris FC",
+     "fora": "Le Havre",
+     "ini": "2027-01-03T16:15:00Z",
+     "p": [
+      70.9,
+      17.2,
+      11.9
+     ],
+     "status": "agendado"
+    },
+    "sr-72036378": {
+     "casa": "Toulouse",
+     "fora": "Angers",
+     "ini": "2027-01-02T20:00:00Z",
+     "p": [
+      64.9,
+      19.8,
+      15.3
+     ],
+     "status": "agendado"
+    },
+    "sr-72036380": {
+     "casa": "Troyes",
+     "fora": "Rennes",
+     "ini": "2027-01-02T20:00:00Z",
+     "p": [
+      26.6,
+      24.8,
+      48.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72036388": {
+     "casa": "Olympique de Marselha",
+     "fora": "Lille",
+     "ini": "2027-01-15T19:45:00Z",
+     "p": [
+      41,
+      27.9,
+      31.1
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "Ligue 1",
+   "ord": 5
+  },
+  "mesa-ttbl": {
+   "esp": "mesa",
+   "jogos": {
+    "ttbl26-11": {
+     "alvo": 3,
+     "casa": "Borussia Düsseldorf",
+     "fora": "Ochsenhausen",
+     "gc": 3,
+     "gf": 0,
+     "ini": "2026-12-20T13:00:00Z",
+     "status": "encerrado"
+    },
+    "ttbl27-1": {
+     "alvo": 3,
+     "casa": "Bad Königshofen",
+     "fora": "Mühlhausen",
+     "ini": "2027-01-05T17:00:00Z",
+     "p": [
+      49,
+      51
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-10": {
+     "alvo": 3,
+     "casa": "Fulda-Maberzell",
+     "fora": "Grünwettersbach",
+     "ini": "2027-01-09T17:30:00Z",
+     "p": [
+      58,
+      42
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-11": {
+     "alvo": 3,
+     "casa": "Werder Bremen",
+     "fora": "Grenzau",
+     "ini": "2027-01-10T13:00:00Z",
+     "p": [
+      61,
+      39
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-12": {
+     "alvo": 3,
+     "casa": "Ochsenhausen",
+     "fora": "Borussia Dortmund",
+     "ini": "2027-01-10T16:00:00Z",
+     "p": [
+      66,
+      34
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-13": {
+     "alvo": 3,
+     "casa": "Grenzau",
+     "fora": "Mühlhausen",
+     "ini": "2027-01-14T17:30:00Z",
+     "p": [
+      49,
+      51
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-14": {
+     "alvo": 3,
+     "casa": "Borussia Dortmund",
+     "fora": "Bad Homburg",
+     "ini": "2027-01-14T18:00:00Z",
+     "p": [
+      49,
+      51
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-15": {
+     "alvo": 3,
+     "casa": "Saarbrücken",
+     "fora": "Bergneustadt",
+     "ini": "2027-01-15T18:00:00Z",
+     "p": [
+      66,
+      34
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-16": {
+     "alvo": 3,
+     "casa": "Borussia Düsseldorf",
+     "fora": "Fulda-Maberzell",
+     "ini": "2027-01-16T12:00:00Z",
+     "p": [
+      66,
+      34
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-17": {
+     "alvo": 3,
+     "casa": "Werder Bremen",
+     "fora": "Ochsenhausen",
+     "ini": "2027-01-16T16:00:00Z",
+     "p": [
+      44,
+      56
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-18": {
+     "alvo": 3,
+     "casa": "Grünwettersbach",
+     "fora": "Bad Königshofen",
+     "ini": "2027-01-17T12:00:00Z",
+     "p": [
+      56,
+      44
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-2": {
+     "alvo": 3,
+     "casa": "Borussia Dortmund",
+     "fora": "Bergneustadt",
+     "ini": "2027-01-05T17:30:00Z",
+     "p": [
+      52,
+      48
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-3": {
+     "alvo": 3,
+     "casa": "Borussia Düsseldorf",
+     "fora": "Bad Homburg",
+     "ini": "2027-01-05T18:00:00Z",
+     "p": [
+      69,
+      31
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-4": {
+     "alvo": 3,
+     "casa": "Ochsenhausen",
+     "fora": "Grünwettersbach",
+     "ini": "2027-01-06T17:00:00Z",
+     "p": [
+      66,
+      34
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-5": {
+     "alvo": 3,
+     "casa": "Grenzau",
+     "fora": "Saarbrücken",
+     "ini": "2027-01-06T17:30:00Z",
+     "p": [
+      35,
+      65
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-6": {
+     "alvo": 3,
+     "casa": "Fulda-Maberzell",
+     "fora": "Werder Bremen",
+     "ini": "2027-01-07T17:30:00Z",
+     "p": [
+      52,
+      48
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-7": {
+     "alvo": 3,
+     "casa": "Bad Homburg",
+     "fora": "Bad Königshofen",
+     "ini": "2027-01-08T17:30:00Z",
+     "p": [
+      59,
+      41
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-8": {
+     "alvo": 3,
+     "casa": "Bergneustadt",
+     "fora": "Borussia Düsseldorf",
+     "ini": "2027-01-08T18:30:00Z",
+     "p": [
+      33,
+      67
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-9": {
+     "alvo": 3,
+     "casa": "Mühlhausen",
+     "fora": "Saarbrücken",
+     "ini": "2027-01-09T16:00:00Z",
+     "p": [
+      39,
+      61
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "Bundesliga de tênis de mesa (TTBL)",
+   "ord": 1
+  },
+  "mls": {
+   "esp": "futebol",
+   "jogos": {
+    "sr-76833158": {
+     "casa": "Inter Miami",
+     "fora": "FC Cincinnati",
+     "ini": "2027-02-20T01:00:00Z",
+     "status": "agendado"
+    },
+    "sr-76833160": {
+     "casa": "Philadelphia Union",
+     "fora": "Chicago Fire",
+     "ini": "2027-02-20T18:00:00Z",
+     "status": "agendado"
+    },
+    "sr-76833162": {
+     "casa": "Nashville SC",
+     "fora": "New York City FC",
+     "ini": "2027-02-20T20:00:00Z",
+     "status": "agendado"
+    },
+    "sr-76833386": {
+     "casa": "LA Galaxy",
+     "fora": "St. Louis City",
+     "ini": "2027-02-21T03:00:00Z",
+     "status": "agendado"
+    }
+   },
+   "liga": "MLS",
+   "ord": 9
+  },
+  "paulistao": {
+   "esp": "futebol",
+   "jogos": {
+    "sp27-1": {
+     "casa": "Corinthians",
+     "fora": "Novorizontino",
+     "ini": "2027-01-09T19:00:00Z",
+     "p": [
+      52,
+      27,
+      21
+     ],
+     "status": "agendado"
+    },
+    "sp27-10": {
+     "casa": "Guarani",
+     "fora": "Red Bull Bragantino",
+     "ini": "2027-01-13T22:00:00Z",
+     "p": [
+      27,
+      29,
+      44
+     ],
+     "status": "agendado"
+    },
+    "sp27-11": {
+     "casa": "Palmeiras",
+     "fora": "Santos",
+     "ini": "2027-01-13T22:30:00Z",
+     "p": [
+      57,
+      25,
+      18
+     ],
+     "status": "agendado"
+    },
+    "sp27-12": {
+     "casa": "Botafogo-SP",
+     "fora": "Juventus-SP",
+     "ini": "2027-01-13T23:00:00Z",
+     "p": [
+      46,
+      29,
+      25
+     ],
+     "status": "agendado"
+    },
+    "sp27-13": {
+     "casa": "São Bernardo",
+     "fora": "Primavera",
+     "ini": "2027-01-14T00:00:00Z",
+     "p": [
+      49,
+      28,
+      23
+     ],
+     "status": "agendado"
+    },
+    "sp27-14": {
+     "casa": "Mirassol",
+     "fora": "Ferroviária",
+     "ini": "2027-01-14T22:00:00Z",
+     "p": [
+      61,
+      24,
+      15
+     ],
+     "status": "agendado"
+    },
+    "sp27-15": {
+     "casa": "Noroeste",
+     "fora": "Corinthians",
+     "ini": "2027-01-14T22:30:00Z",
+     "p": [
+      20,
+      27,
+      53
+     ],
+     "status": "agendado"
+    },
+    "sp27-16": {
+     "casa": "Portuguesa",
+     "fora": "São Paulo",
+     "ini": "2027-01-15T00:30:00Z",
+     "p": [
+      23,
+      28,
+      49
+     ],
+     "status": "agendado"
+    },
+    "sp27-17": {
+     "casa": "Santos",
+     "fora": "Juventus-SP",
+     "ini": "2027-01-16T19:00:00Z",
+     "p": [
+      65,
+      22,
+      13
+     ],
+     "status": "agendado"
+    },
+    "sp27-18": {
+     "casa": "Novorizontino",
+     "fora": "Red Bull Bragantino",
+     "ini": "2027-01-16T20:00:00Z",
+     "p": [
+      38,
+      30,
+      32
+     ],
+     "status": "agendado"
+    },
+    "sp27-19": {
+     "casa": "Capivariano",
+     "fora": "São Bernardo",
+     "ini": "2027-01-16T21:30:00Z",
+     "p": [
+      33,
+      31,
+      36
+     ],
+     "status": "agendado"
+    },
+    "sp27-2": {
+     "casa": "Ferroviária",
+     "fora": "Portuguesa",
+     "ini": "2027-01-09T20:00:00Z",
+     "p": [
+      41,
+      30,
+      29
+     ],
+     "status": "agendado"
+    },
+    "sp27-20": {
+     "casa": "Primavera",
+     "fora": "Palmeiras",
+     "ini": "2027-01-16T23:30:00Z",
+     "p": [
+      13,
+      22,
+      65
+     ],
+     "status": "agendado"
+    },
+    "sp27-21": {
+     "casa": "Portuguesa",
+     "fora": "Mirassol",
+     "ini": "2027-01-17T18:00:00Z",
+     "p": [
+      29,
+      29,
+      42
+     ],
+     "status": "agendado"
+    },
+    "sp27-22": {
+     "casa": "Ferroviária",
+     "fora": "Noroeste",
+     "ini": "2027-01-17T20:00:00Z",
+     "p": [
+      41,
+      31,
+      28
+     ],
+     "status": "agendado"
+    },
+    "sp27-23": {
+     "casa": "Botafogo-SP",
+     "fora": "Guarani",
+     "ini": "2027-01-17T21:30:00Z",
+     "p": [
+      40,
+      30,
+      30
+     ],
+     "status": "agendado"
+    },
+    "sp27-24": {
+     "casa": "São Paulo",
+     "fora": "Corinthians",
+     "ini": "2027-01-17T23:30:00Z",
+     "p": [
+      42,
+      30,
+      28
+     ],
+     "status": "agendado"
+    },
+    "sp27-25": {
+     "casa": "São Bernardo",
+     "fora": "Novorizontino",
+     "ini": "2027-01-20T22:00:00Z",
+     "p": [
+      31,
+      31,
+      38
+     ],
+     "status": "agendado"
+    },
+    "sp27-26": {
+     "casa": "Santos",
+     "fora": "São Paulo",
+     "ini": "2027-01-20T22:45:00Z",
+     "p": [
+      39,
+      30,
+      31
+     ],
+     "status": "agendado"
+    },
+    "sp27-27": {
+     "casa": "Noroeste",
+     "fora": "Primavera",
+     "ini": "2027-01-20T23:00:00Z",
+     "p": [
+      43,
+      30,
+      27
+     ],
+     "status": "agendado"
+    },
+    "sp27-28": {
+     "casa": "Mirassol",
+     "fora": "Botafogo-SP",
+     "ini": "2027-01-21T00:00:00Z",
+     "p": [
+      61,
+      24,
+      15
+     ],
+     "status": "agendado"
+    },
+    "sp27-29": {
+     "casa": "Red Bull Bragantino",
+     "fora": "Portuguesa",
+     "ini": "2027-01-21T22:00:00Z",
+     "p": [
+      58,
+      25,
+      17
+     ],
+     "status": "agendado"
+    },
+    "sp27-3": {
+     "casa": "Red Bull Bragantino",
+     "fora": "Noroeste",
+     "ini": "2027-01-09T21:45:00Z",
+     "p": [
+      60,
+      24,
+      16
+     ],
+     "status": "agendado"
+    },
+    "sp27-30": {
+     "casa": "Guarani",
+     "fora": "Palmeiras",
+     "ini": "2027-01-21T22:30:00Z",
+     "p": [
+      15,
+      24,
+      61
+     ],
+     "status": "agendado"
+    },
+    "sp27-31": {
+     "casa": "Juventus-SP",
+     "fora": "Ferroviária",
+     "ini": "2027-01-21T23:30:00Z",
+     "p": [
+      36,
+      31,
+      33
+     ],
+     "status": "agendado"
+    },
+    "sp27-32": {
+     "casa": "Corinthians",
+     "fora": "Capivariano",
+     "ini": "2027-01-22T00:30:00Z",
+     "p": [
+      69,
+      20,
+      11
+     ],
+     "status": "agendado"
+    },
+    "sp27-4": {
+     "casa": "Capivariano",
+     "fora": "Palmeiras",
+     "ini": "2027-01-09T23:30:00Z",
+     "p": [
+      13,
+      21,
+      66
+     ],
+     "status": "agendado"
+    },
+    "sp27-5": {
+     "casa": "Juventus-SP",
+     "fora": "São Bernardo",
+     "ini": "2027-01-10T18:00:00Z",
+     "p": [
+      33,
+      31,
+      36
+     ],
+     "status": "agendado"
+    },
+    "sp27-6": {
+     "casa": "Santos",
+     "fora": "Guarani",
+     "ini": "2027-01-10T19:00:00Z",
+     "p": [
+      55,
+      26,
+      19
+     ],
+     "status": "agendado"
+    },
+    "sp27-7": {
+     "casa": "Primavera",
+     "fora": "Botafogo-SP",
+     "ini": "2027-01-10T20:00:00Z",
+     "p": [
+      35,
+      30,
+      35
+     ],
+     "status": "agendado"
+    },
+    "sp27-8": {
+     "casa": "São Paulo",
+     "fora": "Mirassol",
+     "ini": "2027-01-10T23:30:00Z",
+     "p": [
+      46,
+      28,
+      26
+     ],
+     "status": "agendado"
+    },
+    "sp27-9": {
+     "casa": "Novorizontino",
+     "fora": "Capivariano",
+     "ini": "2027-01-12T22:00:00Z",
+     "p": [
+      61,
+      24,
+      15
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "Paulistão",
+   "ord": 7
+  },
+  "premier-league": {
+   "esp": "futebol",
+   "jogos": {
+    "sr-72221504": {
+     "casa": "Chelsea",
+     "fora": "Aston Villa",
+     "gc": 0,
+     "gf": 2,
+     "ini": "2026-12-21T20:00:00Z",
+     "status": "encerrado"
+    },
+    "sr-72221516": {
+     "casa": "Aston Villa",
+     "fora": "Leeds United",
+     "ini": "2026-12-26T12:30:00Z",
+     "p": [
+      42.7,
+      27.4,
+      29.9
+     ],
+     "status": "agendado"
+    },
+    "sr-72221518": {
+     "casa": "Coventry City",
+     "fora": "Chelsea",
+     "ini": "2026-12-27T14:00:00Z",
+     "p": [
+      19.5,
+      21.2,
+      59.3
+     ],
+     "status": "agendado"
+    },
+    "sr-72221520": {
+     "casa": "Crystal Palace",
+     "fora": "Arsenal",
+     "ini": "2026-12-27T19:00:00Z",
+     "p": [
+      14,
+      18.7,
+      67.3
+     ],
+     "status": "agendado"
+    },
+    "sr-72221522": {
+     "casa": "Everton",
+     "fora": "Sunderland",
+     "ini": "2026-12-26T15:00:00Z",
+     "p": [
+      51.2,
+      27.2,
+      21.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72221524": {
+     "casa": "Fulham",
+     "fora": "Brighton",
+     "ini": "2026-12-26T15:00:00Z",
+     "p": [
+      24.3,
+      25.9,
+      49.8
+     ],
+     "status": "agendado"
+    },
+    "sr-72221526": {
+     "casa": "Hull City",
+     "fora": "Liverpool",
+     "ini": "2026-12-26T17:30:00Z",
+     "p": [
+      17.2,
+      20.7,
+      62.1
+     ],
+     "status": "agendado"
+    },
+    "sr-72221528": {
+     "casa": "Ipswich Town",
+     "fora": "Brentford",
+     "ini": "2026-12-26T15:00:00Z",
+     "p": [
+      20.2,
+      22.6,
+      57.2
+     ],
+     "status": "agendado"
+    },
+    "sr-72221530": {
+     "casa": "Manchester United",
+     "fora": "Nottingham Forest",
+     "ini": "2026-12-27T16:30:00Z",
+     "p": [
+      46.7,
+      25.7,
+      27.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72221532": {
+     "casa": "Newcastle",
+     "fora": "Manchester City",
+     "ini": "2026-12-26T20:00:00Z",
+     "p": [
+      24.8,
+      23.6,
+      51.6
+     ],
+     "status": "agendado"
+    },
+    "sr-72221534": {
+     "casa": "Tottenham",
+     "fora": "Bournemouth",
+     "ini": "2026-12-26T15:00:00Z",
+     "p": [
+      42.1,
+      26.8,
+      31.1
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "Premier League",
+   "ord": 1
+  },
+  "serie-a-italia": {
+   "esp": "futebol",
+   "jogos": {
+    "sr-71945508": {
+     "casa": "Bologna",
+     "fora": "Juventus",
+     "ini": "2027-01-03T19:45:00Z",
+     "p": [
+      26.1,
+      28.7,
+      45.2
+     ],
+     "status": "agendado"
+    },
+    "sr-71945510": {
+     "casa": "Cagliari",
+     "fora": "Genoa",
+     "ini": "2027-01-02T11:30:00Z",
+     "p": [
+      34.4,
+      31.5,
+      34.1
+     ],
+     "status": "agendado"
+    },
+    "sr-71945512": {
+     "casa": "Como",
+     "fora": "Lecce",
+     "ini": "2027-01-03T14:00:00Z",
+     "p": [
+      75.4,
+      15,
+      9.6
+     ],
+     "status": "agendado"
+    },
+    "sr-71945514": {
+     "casa": "Fiorentina",
+     "fora": "Lazio",
+     "ini": "2027-01-02T14:00:00Z",
+     "p": [
+      28.7,
+      24.3,
+      47
+     ],
+     "status": "agendado"
+    },
+    "sr-71945516": {
+     "casa": "Inter de Milão",
+     "fora": "Sassuolo",
+     "ini": "2027-01-03T11:30:00Z",
+     "p": [
+      79.1,
+      12.5,
+      8.4
+     ],
+     "status": "agendado"
+    },
+    "sr-71945518": {
+     "casa": "Monza",
+     "fora": "Milan",
+     "ini": "2027-01-02T19:45:00Z",
+     "p": [
+      19.8,
+      24.6,
+      55.6
+     ],
+     "status": "agendado"
+    },
+    "sr-71945520": {
+     "casa": "Parma",
+     "fora": "Napoli",
+     "ini": "2027-01-03T17:00:00Z",
+     "p": [
+      12.5,
+      18.4,
+      69.1
+     ],
+     "status": "agendado"
+    },
+    "sr-71945522": {
+     "casa": "Roma",
+     "fora": "Frosinone",
+     "ini": "2027-01-02T17:00:00Z",
+     "p": [
+      69.8,
+      15.5,
+      14.7
+     ],
+     "status": "agendado"
+    },
+    "sr-71945524": {
+     "casa": "Torino",
+     "fora": "Venezia",
+     "ini": "2027-01-02T14:00:00Z",
+     "p": [
+      42,
+      28.3,
+      29.7
+     ],
+     "status": "agendado"
+    },
+    "sr-71945526": {
+     "casa": "Udinese",
+     "fora": "Atalanta",
+     "ini": "2027-01-03T14:00:00Z",
+     "p": [
+      28.8,
+      25.8,
+      45.4
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "Serie A Itália",
+   "ord": 3
+  },
+  "tenis-the-six": {
+   "esp": "tenis",
+   "jogos": {
+    "sr-78075982": {
+     "casa": "Aryna Sabalenka",
+     "fora": "Naomi Osaka",
+     "ini": "2026-12-25T05:00:00Z",
+     "p": [
+      68,
+      32
+     ],
+     "status": "agendado"
+    },
+    "sr-78076060": {
+     "casa": "Iga Swiatek",
+     "fora": "Jasmine Paolini",
+     "ini": "2026-12-25T05:00:00Z",
+     "p": [
+      72,
+      28
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "The Six (feminino)",
+   "ord": 1
+  },
+  "tenis-united-cup": {
+   "esp": "tenis",
+   "jogos": {
+    "uc27-1": {
+     "alvo": 2,
+     "casa": "Dino Prizmic",
+     "fora": "Aleksandr Shevchenko",
+     "ini": "2027-01-01T02:00:00Z",
+     "p": [
+      64,
+      36
+     ],
+     "status": "agendado"
+    },
+    "uc27-10": {
+     "alvo": 2,
+     "casa": "Tamara Korpatsch",
+     "fora": "Belinda Bencic",
+     "ini": "2027-01-03T02:00:00Z",
+     "p": [
+      17,
+      83
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-11": {
+     "alvo": 2,
+     "casa": "Victoria Mboko",
+     "fora": "Elisabetta Cocciaretto",
+     "ini": "2027-01-03T09:00:00Z",
+     "p": [
+      74,
+      26
+     ],
+     "status": "agendado"
+    },
+    "uc27-12": {
+     "alvo": 2,
+     "casa": "Felix Auger-Aliassime",
+     "fora": "Flavio Cobolli",
+     "ini": "2027-01-03T09:00:00Z",
+     "p": [
+      62,
+      38
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-13": {
+     "alvo": 2,
+     "casa": "Hubert Hurkacz",
+     "fora": "Yannick Hanfmann",
+     "ini": "2027-01-04T02:00:00Z",
+     "p": [
+      68,
+      32
+     ],
+     "status": "agendado"
+    },
+    "uc27-14": {
+     "alvo": 2,
+     "casa": "Maja Chwalinska",
+     "fora": "Tamara Korpatsch",
+     "ini": "2027-01-04T02:00:00Z",
+     "p": [
+      63,
+      37
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-15": {
+     "alvo": 2,
+     "casa": "Ben Shelton",
+     "fora": "Dino Prizmic",
+     "ini": "2027-01-04T09:00:00Z",
+     "p": [
+      74,
+      26
+     ],
+     "status": "agendado"
+    },
+    "uc27-16": {
+     "alvo": 2,
+     "casa": "Coco Gauff",
+     "fora": "Donna Vekic",
+     "ini": "2027-01-04T09:00:00Z",
+     "p": [
+      82,
+      18
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-17": {
+     "alvo": 2,
+     "casa": "Victoria Mboko",
+     "fora": "Clara Tauson",
+     "ini": "2027-01-05T02:00:00Z",
+     "p": [
+      67,
+      33
+     ],
+     "status": "agendado"
+    },
+    "uc27-18": {
+     "alvo": 2,
+     "casa": "Felix Auger-Aliassime",
+     "fora": "Holger Rune",
+     "ini": "2027-01-05T02:00:00Z",
+     "p": [
+      62,
+      38
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-19": {
+     "alvo": 2,
+     "casa": "Diane Parry",
+     "fora": "Emma Raducanu",
+     "ini": "2027-01-01T23:30:00Z",
+     "p": [
+      42,
+      58
+     ],
+     "status": "agendado"
+    },
+    "uc27-2": {
+     "alvo": 2,
+     "casa": "Donna Vekic",
+     "fora": "Yulia Putintseva",
+     "ini": "2027-01-01T02:00:00Z",
+     "p": [
+      51,
+      49
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-20": {
+     "alvo": 2,
+     "casa": "Arthur Fils",
+     "fora": "Arthur Fery",
+     "ini": "2027-01-01T23:30:00Z",
+     "p": [
+      76,
+      24
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-21": {
+     "alvo": 2,
+     "casa": "Linda Noskova",
+     "fora": "Maria Sakkari",
+     "ini": "2027-01-02T06:30:00Z",
+     "p": [
+      65,
+      35
+     ],
+     "status": "agendado"
+    },
+    "uc27-22": {
+     "alvo": 2,
+     "casa": "Jiri Lehecka",
+     "fora": "Stefanos Tsitsipas",
+     "ini": "2027-01-02T06:30:00Z",
+     "p": [
+      64,
+      36
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-23": {
+     "alvo": 2,
+     "casa": "Alexander Blockx",
+     "fora": "Tomas Martin Etcheverry",
+     "ini": "2027-01-02T23:30:00Z",
+     "p": [
+      59,
+      41
+     ],
+     "status": "agendado"
+    },
+    "uc27-24": {
+     "alvo": 2,
+     "casa": "Elise Mertens",
+     "fora": "Solana Sierra",
+     "ini": "2027-01-02T23:30:00Z",
+     "p": [
+      69,
+      31
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-25": {
+     "alvo": 2,
+     "casa": "Talia Gibson",
+     "fora": "Emma Raducanu",
+     "ini": "2027-01-03T06:30:00Z",
+     "p": [
+      47,
+      53
+     ],
+     "status": "agendado"
+    },
+    "uc27-26": {
+     "alvo": 2,
+     "casa": "Rinky Hijikata",
+     "fora": "Arthur Fery",
+     "ini": "2027-01-03T08:00:00Z",
+     "p": [
+      45,
+      55
+     ],
+     "status": "agendado"
+    },
+    "uc27-27": {
+     "alvo": 2,
+     "casa": "Jiri Lehecka",
+     "fora": "Fabian Marozsan",
+     "ini": "2027-01-03T23:30:00Z",
+     "p": [
+      70,
+      30
+     ],
+     "status": "agendado"
+    },
+    "uc27-28": {
+     "alvo": 2,
+     "casa": "Linda Noskova",
+     "fora": "Anna Bondar",
+     "ini": "2027-01-03T23:30:00Z",
+     "p": [
+      75,
+      25
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-29": {
+     "alvo": 2,
+     "casa": "Paula Badosa",
+     "fora": "Solana Sierra",
+     "ini": "2027-01-04T06:30:00Z",
+     "p": [
+      57,
+      43
+     ],
+     "status": "agendado"
+    },
+    "uc27-3": {
+     "alvo": 2,
+     "casa": "Maja Chwalinska",
+     "fora": "Belinda Bencic",
+     "ini": "2027-01-01T09:00:00Z",
+     "p": [
+      27,
+      73
+     ],
+     "status": "agendado"
+    },
+    "uc27-30": {
+     "alvo": 2,
+     "casa": "Rafael Jodar",
+     "fora": "Tomas Martin Etcheverry",
+     "ini": "2027-01-04T06:30:00Z",
+     "p": [
+      66,
+      34
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-31": {
+     "alvo": 2,
+     "casa": "Maria Sakkari",
+     "fora": "Anna Bondar",
+     "ini": "2027-01-04T23:30:00Z",
+     "p": [
+      62,
+      38
+     ],
+     "status": "agendado"
+    },
+    "uc27-32": {
+     "alvo": 2,
+     "casa": "Stefanos Tsitsipas",
+     "fora": "Fabian Marozsan",
+     "ini": "2027-01-04T23:30:00Z",
+     "p": [
+      55,
+      45
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-33": {
+     "alvo": 2,
+     "casa": "Diane Parry",
+     "fora": "Talia Gibson",
+     "ini": "2027-01-05T06:30:00Z",
+     "p": [
+      46,
+      54
+     ],
+     "status": "agendado"
+    },
+    "uc27-34": {
+     "alvo": 2,
+     "casa": "Arthur Fils",
+     "fora": "Rinky Hijikata",
+     "ini": "2027-01-05T08:00:00Z",
+     "p": [
+      80,
+      20
+     ],
+     "status": "agendado"
+    },
+    "uc27-35": {
+     "alvo": 2,
+     "casa": "Elise Mertens",
+     "fora": "Paula Badosa",
+     "ini": "2027-01-05T23:30:00Z",
+     "p": [
+      59,
+      41
+     ],
+     "status": "agendado"
+    },
+    "uc27-36": {
+     "alvo": 2,
+     "casa": "Alexander Blockx",
+     "fora": "Rafael Jodar",
+     "ini": "2027-01-05T23:30:00Z",
+     "p": [
+      42,
+      58
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-4": {
+     "alvo": 2,
+     "casa": "Hubert Hurkacz",
+     "fora": "Jerome Kym",
+     "ini": "2027-01-01T09:00:00Z",
+     "p": [
+      65,
+      35
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-5": {
+     "alvo": 2,
+     "casa": "Elisabetta Cocciaretto",
+     "fora": "Clara Tauson",
+     "ini": "2027-01-02T02:00:00Z",
+     "p": [
+      45,
+      55
+     ],
+     "status": "agendado"
+    },
+    "uc27-6": {
+     "alvo": 2,
+     "casa": "Flavio Cobolli",
+     "fora": "Holger Rune",
+     "ini": "2027-01-02T02:00:00Z",
+     "p": [
+      52,
+      48
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-7": {
+     "alvo": 2,
+     "casa": "Coco Gauff",
+     "fora": "Yulia Putintseva",
+     "ini": "2027-01-02T09:00:00Z",
+     "p": [
+      82,
+      18
+     ],
+     "status": "agendado"
+    },
+    "uc27-8": {
+     "alvo": 2,
+     "casa": "Ben Shelton",
+     "fora": "Aleksandr Shevchenko",
+     "ini": "2027-01-02T09:00:00Z",
+     "p": [
+      83,
+      17
+     ],
+     "semHora": true,
+     "status": "agendado"
+    },
+    "uc27-9": {
+     "alvo": 2,
+     "casa": "Yannick Hanfmann",
+     "fora": "Jerome Kym",
+     "ini": "2027-01-03T02:00:00Z",
+     "p": [
+      48,
+      52
+     ],
+     "status": "agendado"
+    }
+   },
+   "liga": "United Cup",
+   "ord": 2
+  }
+ }
+}
