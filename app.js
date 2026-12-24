@@ -152,7 +152,7 @@ async function entrou() {
   soMeu.splice(0).forEach(f => f()); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
   for (const nome of ['bacap', 'rolap']) try { const s = await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get(); s.docs.forEach(d => { S[nome][d.id] ||= { ...d.data(), id: d.id }; }); } catch (e) { console.warn(e); }
 }
-// Jogos, placares e odds: um robô do GitHub atualiza o ramo "dados" a cada 20 minutos
+// Jogos, placares e odds: um robô do GitHub atualiza o ramo "dados" uma vez por semana (e quando mandam rodar)
 const DADOS = 'https://raw.githubusercontent.com/Mateus000077/fakebet/dados/jogos.json';
 async function buscarJogos() {
   try {
@@ -163,7 +163,7 @@ async function buscarJogos() {
   } catch (e) { console.warn(e); }
 }
 // Placares na hora: o próprio site pergunta à fonte pelos jogos que já começaram, sem depender do robô
-S.vivo = {};
+S.vivo = {}; try { S.vivo = JSON.parse(localStorage.getItem('fb_placares') || '{}'); } catch { }
 const FONTE = 'https://site.api.espn.com/apis/site/v2/sports/', diaET = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replaceAll('-', ''), num = v => Math.trunc(Number(v) || 0);
 function lerFutebol(c) {
   const T = {}; c.competitors.forEach(t => T[t.homeAway] = t); const a = T.home, b = T.away, st = c.status.type, n = st.name || '', ext = /AET|PEN|EXTRA/.test(n);
@@ -187,7 +187,8 @@ let vendo = false;
 async function placaresAoVivo() {
   if (vendo || document.hidden || !S.meta) return; vendo = true;
   try {
-    const J = Object.values(S.jogos).filter(j => { const h = (Date.now() - new Date(j.ini)) / 36e5; return j.esp !== 'mesa' && !j.semHora && h > -.2 && h < 96 && j.status !== 'encerrado' && j.status !== 'cancelado'; }), P = {};
+    const J = Object.values(S.jogos).filter(j => { const h = (Date.now() - new Date(j.ini)) / 36e5; return j.esp !== 'mesa' && !j.semHora && h > -.2 && h < 240 && j.status !== 'encerrado' && j.status !== 'cancelado'; }), P = {};
+    const comAp = new Set(Object.values(S.apostas).filter(b => b.st === 'pendente').flatMap(b => b.sels.map(s => s.j))); J.sort((a, b) => comAp.has(b.id) - comAp.has(a.id) || new Date(b.ini) - new Date(a.ini)); // primeiro os jogos com aposta
     for (const j of J) { const d = diaET(j.ini); if (j.esp === 'futebol') { if (j.sl && j.es) (P[`soccer/${j.sl}/scoreboard?dates=${d}&limit=300`] ||= []).push(j); } else for (const t of ['atp', 'wta']) (P[`tennis/${t}/scoreboard?dates=${d}&limit=200`] ||= []).push(j); }
     const U = Object.keys(P).slice(0, 24); let mudou = false;
     await Promise.all(U.map(async u => {
@@ -201,7 +202,8 @@ async function placaresAoVivo() {
         }
       } catch (e) { console.warn(e); }
     }));
-    if (mudou) { render(); liquidar(); }
+    if (mudou) { render(); liquidar(); try { localStorage.setItem('fb_placares', JSON.stringify(Object.fromEntries(Object.entries(S.vivo).filter(([i, x]) => x.status === 'encerrado' && S.jogos[i])))); } catch { } }
+    if (mudou && Object.keys(P).length > 24) setTimeout(placaresAoVivo, 4000);
   } finally { vendo = false; }
 }
 setInterval(placaresAoVivo, 60000); document.addEventListener('visibilitychange', () => placaresAoVivo());

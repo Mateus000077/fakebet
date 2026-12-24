@@ -43,7 +43,7 @@ def placar(c, casa, fora):
     return G, s
 
 def futebol(d, log):
-    ini, fim = AGORA - D.timedelta(days=3), AGORA + D.timedelta(days=30); meses = sorted({x.strftime('%Y%m') for x in (ini, AGORA, fim)})  # a fonte só aceita consulta por mês
+    ini, fim = AGORA - D.timedelta(days=10), AGORA + D.timedelta(days=38); meses = sorted({x.strftime('%Y%m') for x in (ini, AGORA, fim)})  # a fonte só aceita consulta por mês
     def liga(l):
         X = [pega(f'{SITE}soccer/{l[0]}/scoreboard?dates={m}&lang=pt&region=br&limit=400') for m in meses]; X = [x for x in X if x]
         return {'events': [e for x in X for e in x.get('events') or [] if ini < quando(e['date']) < fim]} if X else None
@@ -105,12 +105,12 @@ def chances(d, h, log):
 def tenis(d, log):
     J = [(L, j) for L in d['ligas'].values() if L['esp'] == 'tenis' for j in L['jogos'].values()]; n = novo = 0; lim = AGORA + D.timedelta(days=20)
     for t in ('atp', 'wta'):
-        for mes in sorted({x.strftime('%Y%m') for x in (AGORA - D.timedelta(days=2), AGORA, lim)}):
+        for mes in sorted({x.strftime('%Y%m') for x in (AGORA - D.timedelta(days=9), AGORA, lim)}):
             x = pega(f"{SITE}tennis/{t}/scoreboard?dates={mes}&limit=200") or {}
             for e, c in ((e, c) for e in x.get('events') or [] for g in e.get('groupings') or [] if 'singles' in (g.get('grouping') or {}).get('slug', '') for c in g.get('competitions') or []):
                 try:
                     dt = quando(c['date']); P = c['competitors']; N = [(p.get('athlete') or {}).get('displayName', '') for p in P]
-                    if len(P) != 2 or not all(N) or any(w in ' '.join(N).upper() for w in ('TBD', 'QUALIFIER', 'BYE')) or not AGORA - D.timedelta(days=4) < dt < lim: continue
+                    if len(P) != 2 or not all(N) or any(w in ' '.join(N).upper() for w in ('TBD', 'QUALIFIER', 'BYE')) or not AGORA - D.timedelta(days=10) < dt < lim: continue
                     st = c['status']['type']; j = A = B = None
                     for L, q in J:
                         if abs(dt - quando(q['ini'])) > D.timedelta(hours=30): continue

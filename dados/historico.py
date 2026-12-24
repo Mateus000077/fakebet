@@ -6,7 +6,7 @@ def meses(n):
     y, m = AGORA.year, AGORA.month
     for _ in range(n): yield f'{y}{m:02d}'; y, m = (y - 1, 12) if m == 1 else (y, m - 1)
 def futebol(h, tudo):
-    M = list(meses(14)); cur = set(M[:1] if AGORA.day > 4 else M[:2]); T = []
+    M = list(meses(14)); cur = set(M[:1] if AGORA.day > 9 else M[:2]); T = []
     for s in [l[0] for l in LIGAS] + SO_HIST:
         for m in M:
             if m in cur or f'{s}/{m}' not in h['feitos']: T.append((s, m))

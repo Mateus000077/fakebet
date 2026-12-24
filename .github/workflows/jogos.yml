@@ -1,7 +1,7 @@
 name: Jogos e odds
 on:
   schedule:
-    - cron: '3,18,33,48 * * * *'
+    - cron: '23 8 * * 1'  # segunda, 05:23 de Brasilia
   workflow_dispatch:
   push:
     branches: [main]
