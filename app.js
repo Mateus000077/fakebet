@@ -79,6 +79,8 @@ function telaApp() {
 }
 // Telas de jogo: montadas uma vez e atualizadas por dentro
 const FIXAS = { bacbo: [telaBac, bacTick, 'tbac'], roleta: [telaRol, rolTick, 'trol'], aviao: [telaAv, avTick, 'tavi'], mines: [telaMn, mnTick, 'tmni'] };
+// Botão de recarga também dentro dos jogos de tela cheia
+setInterval(() => { let e = $('#rec'); const on = !!(S.eu && eu() && FIXAS[S.aba] && saldoVivo() < 500 && !VO.n && S.aba && !(S.aba === 'bacbo' && temAp(BB.tot))); if (on && !e) { e = document.createElement('div'); e.id = 'rec'; e.innerHTML = '<span>Sua banca zerou.</span><button data-a="recarga">🔄 Recarregar R$ 100,00 fake</button>'; document.body.append(e); } else if (!on && e) e.remove(); }, 400);
 let ultima = '', fila = 0, telaV = '';
 // Atualiza só o que mudou, sem recriar os campos: recriar fechava o teclado do celular a cada letra
 function remendar(a, b) {
@@ -102,7 +104,7 @@ function desenhar() {
   if (fixa && !bac) fixa[1]();
   if (bac) { bacTick(); const f = $('#fichas'); if (f && !f._ok) { f._ok = 1; const b = f.querySelector('.on'); if (b) f.scrollLeft = b.offsetLeft - f.clientWidth / 2; } }
 }
-function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = false; render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
+function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = BB.regras = false; render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
 const A = {
   aba: irAba, auth: v => { S.auth = v; S.form.senha = S.form.senha2 = ''; S.avisos = []; }, avatar: v => S.form.avatar = v, cor: v => S.form.cor = v, nome: v => { S.form.nome = v; S.form.senha = ''; setTimeout(() => $('#senha')?.focus(), 60); },
   sair: () => { sumir(); S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; scrollTo(0, 0); },
@@ -110,8 +112,8 @@ const A = {
   recarga: () => seguro(async () => { await mexer('contas/' + S.eu, c => c.saldo < 500 ? { saldo: c.saldo + 10000, recargas: c.recargas + 1 } : null); avisar('Banca recarregada com R$ 100,00 fake!'); }),
   filtro: v => S.filtro = v, liga: v => S.liga = v, abrir: v => S.abertos[v] = !S.abertos[v], sel: togSel, limparBil: () => S.bilhete = [], valor: v => S.valor = v, apostar: () => seguro(apostar),
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
-  bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = false; bacTick(); },
-  trnovo: () => TR.criando = true, trcancela: () => TR.criando = false, trn: v => TR.n = +v, trd: v => TR.d = v, trv: v => TR.valor = v, trcriar: () => seguro(criarMesa), trentra: (v, k) => seguro(() => entrarMesa(v, +k)), trmesa: v => TR.mesa = v, trlobby: () => { TR.mesa = null; TR.saindo = false; }, trsaindo: () => TR.saindo = true, trficar: () => TR.saindo = false, trsai: v => seguro(() => sairMesa(v)), trjoga: (v, k) => seguro(() => jogarCarta(v, k)), trpede: v => seguro(() => pedir(v)), trsim: v => seguro(() => responder(v, true)), trnao: v => seguro(() => responder(v, false)),
+  bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacdes: () => { if (!BB.segurou) desfazerBac(); }, bacrep: repetirBac, bacregras: () => { BB.regras = true; BB.menu = false; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = BB.regras = false; bacTick(); },
+  trregras: () => TR.regras = !TR.regras, trajuda: () => TR.ajuda = !TR.ajuda, trnovo: () => TR.criando = true, trcancela: () => TR.criando = false, trn: v => TR.n = +v, trd: v => TR.d = v, trv: v => TR.valor = v, trcriar: () => seguro(criarMesa), trentra: (v, k) => seguro(() => entrarMesa(v, +k)), trmesa: v => TR.mesa = v, trlobby: () => { TR.mesa = null; TR.saindo = false; }, trsaindo: () => TR.saindo = true, trficar: () => TR.saindo = false, trsai: v => seguro(() => sairMesa(v)), trjoga: (v, k) => seguro(() => jogarCarta(v, k)), trpede: v => seguro(() => pedir(v)), trsim: v => seguro(() => responder(v, true)), trnao: v => seguro(() => responder(v, false)),
   menu: () => S.menu = !S.menu, ...A_ROL, ...A_AV, ...A_MN
 };
 const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v, ...C_AV, ...C_MN};
@@ -132,7 +134,7 @@ const rodadas = (nome, n) => ouvir(db.collection(nome).orderBy('r', 'desc').limi
 function meuOuvir(q, guarda) { soMeu.push(q.onSnapshot(s => { guarda(s); render(); }, e => console.warn(e))); }
 function precisa(aba) {
   if (!S.eu) return;
-  if (aba === 'bacbo') uma('bac', () => { ouvir(db.collection('bacap').where('ab', '==', true), abertas('bacap')); rodadas('bacrod', 25); });
+  if (aba === 'bacbo') uma('bac', () => { ouvir(db.collection('bacap').where('ab', '==', true), abertas('bacap')); ouvir(db.collection('bacrod').orderBy('r', 'desc').limit(120), s => { const o = {}, ag = rodadaAgora(); s.docs.forEach(d => o[d.id] = { ...d.data(), id: d.id }); if (S.bacrod[ag]) o[ag] ||= S.bacrod[ag]; S.bacrod = o; }); });
   if (aba === 'roleta') uma('rol', () => { ouvir(db.collection('rolap').where('ab', '==', true), abertas('rolap')); rodadas('rolrod', 40); });
   if (aba === 'aviao') { uma('aviao', ligarAviao); if (AV.quem !== S.eu) { AV.quem = S.eu; AV.P = [novoPainel(), novoPainel()]; AV.minhas = null; recuperarAv(); } }
   if (aba === 'mines' && MN.quem !== S.eu) { MN.quem = S.eu; MN.rod = 0; MN.plano.clear(); abrirMines(); }
@@ -140,6 +142,9 @@ function precisa(aba) {
   if (aba === 'meus') uma('meus', () => meuOuvir(db.collection('apostas').where('conta', '==', S.eu).limit(300), s => { S.ap2 = {}; s.docs.forEach(d => S.ap2[d.id] = { ...d.data(), id: d.id }); juntarAp(); }));
   if (aba === 'transf') uma('transf', () => { const T = {}, g = k => s => { T[k] = s.docs.map(d => d.data()); S.transf = Object.values(T).flat(); }; ['de', 'para'].forEach(k => meuOuvir(db.collection('transf').where(k, '==', S.eu).limit(100), g(k))); });
 }
+// Pedido do dono em 24/12/2026: todas as bancas em R$ 1.000,00. Vale uma vez por conta; o saldo de antes fica guardado em 'antes'
+let igualando = false;
+async function igualar() { if (igualando || S.leitura) return; igualando = true; try { for (const c of visiveis()) if (!c.aj) await mexer('contas/' + c.id, x => x.aj || x.adm ? null : { aj: 1, antes: x.saldo, saldo: 100000 }); } catch (e) { console.warn(e); } igualando = false; }
 const juntarAp = () => { S.apostas = { ...S.ap2, ...S.ap1 }; };
 // Ao entrar: paga o que ficou aberto de uma visita anterior
 async function entrou() {
@@ -158,7 +163,7 @@ async function buscarJogos() {
 async function ligar() {
   render(); S.ap1 = {}; S.ap2 = {}; const t = setTimeout(() => { if (!S.pronto) { S.erro = 'O banco de dados ainda não respondeu. Confira a internet; vai carregar sozinho quando voltar.'; render(); } }, 10000);
   buscarJogos(); setInterval(buscarJogos, 300000); db = abrirBanco(); if (!db) { clearTimeout(t); S.erro = 'O site está sendo preparado. Volte daqui a pouco.'; return render(); }
-  ouvir(db.collection('contas'), mapa('contas', x => x.nome), s => { if (!s.metadata.fromCache) { S.pronto = true; S.erro = ''; clearTimeout(t); liquidar(); } });
+  ouvir(db.collection('contas'), mapa('contas', x => x.nome), s => { if (!s.metadata.fromCache) { S.pronto = true; S.erro = ''; clearTimeout(t); liquidar(); igualar(); } });
   ouvir(db.collection('apostas').where('st', '==', 'pendente').limit(400), s => { S.ap1 = {}; s.docs.forEach(d => S.ap1[d.id] = { ...d.data(), id: d.id }); juntarAp(); }, liquidar);
 }
 ligar();

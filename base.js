@@ -100,7 +100,7 @@ async function criarConta() {
   if ((f.senha || '').length < 3) throw new Error('A senha precisa ter pelo menos 3 caracteres.');
   if (f.senha !== f.senha2) throw new Error('As duas senhas não são iguais.');
   const sal = novoId();
-  const c = { nome, avatar: f.avatar, cor: f.cor, saldo: 10000, recargas: 0, apostado: 0, retornado: 0, ganhos: 0, perdidos: 0, criada: Date.now(), sal, senha: await resumo(f.senha, sal) };
+  const c = { nome, avatar: f.avatar, cor: f.cor, saldo: 10000, aj: 1, recargas: 0, apostado: 0, retornado: 0, ganhos: 0, perdidos: 0, criada: Date.now(), sal, senha: await resumo(f.senha, sal) };
   if (!(await criarSe('contas/' + id, c)).novo) throw new Error('Esse nome acabou de ser usado. Escolha outro.'); S.contas[id] = { id, ...c }; abrirConta(id, `Conta criada, ${nome}! Sua banca fake é ${real(10000)}.`);
 }
 async function entrar() {
