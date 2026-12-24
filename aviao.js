@@ -60,7 +60,8 @@ async function proximaAv() {
   } catch (e) { console.warn(e); await wait(1500); } AV.criando = false;
 }
 setInterval(() => {
-  if (!S.eu || !AV.r || S.leitura) return; const r = AV.r, ag = Date.now(), f = faseAv(r, ag), usa = S.aba === 'aviao' || AV.P.some(P => P.ap || P.rod);
+  if (!S.eu || S.leitura) return; if (!AV.r) return AV.P.forEach(fecharAv); // aposta de outra visita, sem abrir o jogo
+  const r = AV.r, ag = Date.now(), f = faseAv(r, ag), usa = S.aba === 'aviao' || AV.P.some(P => P.ap || P.rod);
   AV.P.forEach((P, p) => { const ap = P.ap; if (ap?.st === 'ok' && !ap.m && ap.alvo && ap.alvo <= ap.x && mAv(ag - ap.ini) >= ap.alvo && ag >= ap.ini) sacarAv(p, ap.alvo); fecharAv(P, p); if (P.ap?.st === 'fila' && f === 'espera' && r.ini - ag > 600) apostarAv(p); });
   if (f === 'voo' && !AV.voou) { AV.voou = 1; avSom('sobe'); } if (f === 'fim' && AV.voou !== 2) { AV.voou = 2; avSom('foi'); }
   if (usa && ag > fimAv(r) + AVPOS + (AV.jit ||= Math.random() * 500)) proximaAv(); avTick();

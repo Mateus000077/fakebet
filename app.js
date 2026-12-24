@@ -55,7 +55,7 @@ function telaConfig() {
   const c = eu(), f = S.form, k = (id, r) => `<label class="rot" for="${id}">${r}</label><label class="campo">${IC.cadeado}<input id="${id}" data-i="f.${id}" type="password" maxlength="40" value="${esc(f[id] || '')}" autocomplete="off"></label>`;
   return `<div class="col5"><h2>${IC.config} Configurações</h2><p class="sub">Conta de ${esc(c.nome)}, criada em ${dataHora(c.criada, { day: '2-digit', month: '2-digit', year: 'numeric' })}.</p><form class="painel" data-f="senha"><h3>${IC.cadeado} Trocar a senha</h3>${k('atual', 'Senha atual')}${k('nova', 'Senha nova')}${k('nova2', 'Repita a senha nova')}<button class="btn" ${S.ocupado ? 'disabled' : ''}>Trocar senha</button><p class="mini c">Não use uma senha que você usa em outro lugar.</p></form></div>`;
 }
-const recarga = () => eu().saldo < 500 ? `<p class="aviso rec">Sua banca está quase zerada. <button class="chip vdt" data-a="recarga">🔄 Recarregar R$ 100,00 fake</button></p>` : '';
+const recarga = () => eu().saldo >= 500 || RC.conta !== S.eu ? '' : RC.por ? `<p class="aviso">${avisoRec(RC.por)}</p>` : RC.ok ? `<p class="aviso rec">Sua banca está quase zerada. <button class="chip vdt" data-a="recarga">🔄 Recarregar R$ 100,00 fake</button></p>` : '';
 // Quem está com o site aberto: cada um dá um sinal na própria conta a cada 3 minutos, só com a tela visível
 const SINAL = 180000;
 const online = () => visiveis().filter(c => c.id === S.eu || Date.now() - (c.visto || 0) < SINAL + 75000).sort((a, b) => (b.id === S.eu) - (a.id === S.eu) || a.nome.localeCompare(b.nome));
@@ -79,8 +79,33 @@ function telaApp() {
 }
 // Telas de jogo: montadas uma vez e atualizadas por dentro
 const FIXAS = { bacbo: [telaBac, bacTick, 'tbac'], roleta: [telaRol, rolTick, 'trol'], aviao: [telaAv, avTick, 'tavi'], mines: [telaMn, mnTick, 'tmni'], estudio: [telaEs, esTick, 'testu'] };
+// Recarga: só aparece com a banca zerada e sem nenhuma aposta de jogo aberta (aposta esportiva pode ficar pendente)
+const RC = { ok: false, por: '', conta: null, aba: '', prox: 0, esp: 4000, vendo: false };
+const avisoRec = g => g === 'Truco' || g === 'Mines' ? `Você tem uma partida aberta no ${g}. Termine ela para poder recarregar a banca.` : `Sua aposta no ${g} ainda está aberta. Quando ela acabar, se a banca estiver zerada, a recarga aparece aqui.`;
+function abertoAqui() { // o que este aparelho já sabe
+  const meu = a => a.conta === S.eu && a.pago === undefined, r = rRod();
+  if (BB.enviando || BB.rod === rodadaAgora() && totAp(BB.pend) || Object.values(S.bacap).some(a => meu(a) && totAp(a))) return 'Bac Bo';
+  if (RB.enviando || RB.conta === S.eu && RB.rod === r && somaR(RB.ap) !== RB.pago || Object.values(S.rolap).some(a => meu(a) && somaR(a.ap))) return 'Roleta';
+  if (AV.P.some(P => P.ap && P.ap.st !== 'fila' && P.ap.dono === S.eu)) return 'Aviator'; if (MN.quem === S.eu && (MN.ocup || vivoM())) return 'Mines';
+  if (ES.env || totE(ES.pend) || ES.m && ES.m.conta === S.eu && ES.m.pago === undefined && totE(ES.m)) return 'Estúdio Futebol'; return mesaMinha() ? 'Truco' : '';
+}
+async function jogoAberto() { // confere também no banco: vale para outra aba, outro aparelho e página recarregada
+  const c = S.eu, l = abertoAqui(); if (l) return l; const salas = db.collection('salas');
+  for (const [nome, n, soma] of [['bacap', 'Bac Bo', totAp], ['rolap', 'Roleta', a => somaR(a.ap)]]) { let a = false; (await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get()).docs.forEach(d => { const x = { ...d.data(), id: d.id }; if (x.pago === undefined && soma(x)) { a = true; if (!S[nome][d.id]) S[nome][d.id] = x; } }); if (a) return n; }
+  if ((await salas.where('conta', '==', c).where('av', '==', true).get()).docs.length) { recuperarAv(); return 'Aviator'; }
+  if ((await db.doc('salas/min_' + c).get()).data()?.st === 'jogando') return 'Mines';
+  const f = (await db.doc('salas/fs_' + c).get()).data(); if (f && f.pago === undefined && totE(f)) { if (!ES.m || ES.m.r !== f.r) recuperarE(); return 'Estúdio Futebol'; }
+  return (await db.collection('mesas').orderBy('em', 'desc').limit(15).get()).docs.some(d => { const m = d.data(); return (m.st === 'aberta' || m.st === 'jogando') && m.js?.some(j => j.id === c); }) ? 'Truco' : '';
+}
+function mudaRC(ok, por) { if (RC.ok === ok && RC.por === por) return; RC.ok = ok; RC.por = por; render(); }
+async function olharRecarga() {
+  if (!S.eu || !eu() || !db) return; const ag = Date.now(); if (RC.conta !== S.eu) Object.assign(RC, { conta: S.eu, ok: false, por: '', prox: ag + 1500, esp: 4000 }); if (RC.aba !== S.aba) { RC.aba = S.aba; RC.esp = 4000; RC.prox = Math.min(RC.prox, ag + 1500); }
+  if (VO.n || saldoVivo() >= 500) { RC.prox = ag + 1500; RC.esp = 4000; return mudaRC(false, ''); } const l = abertoAqui(); if (l) { RC.prox = ag + 1500; RC.esp = 4000; return mudaRC(false, l); }
+  if (RC.ok || RC.vendo || document.hidden || ag < RC.prox) return; RC.vendo = true; const c = S.eu; let por = null; try { por = await jogoAberto(); } catch (e) { console.warn(e); } RC.vendo = false;
+  RC.prox = Date.now() + RC.esp; RC.esp = Math.min(60000, RC.esp * 2); if (por !== null && S.eu === c && RC.conta === c && !VO.n && saldoVivo() < 500) mudaRC(!por, por); // sem resposta do banco, tenta de novo depois
+}
 // Botão de recarga também dentro dos jogos de tela cheia
-setInterval(() => { let e = $('#rec'); const on = !!(S.eu && eu() && FIXAS[S.aba] && saldoVivo() < 500 && !VO.n && S.aba && !(S.aba === 'estudio' && (totE(ES.pend) || ES.m && ES.m.pago === undefined)) && !(S.aba === 'bacbo' && (totAp(BB.pend) || totAp(S.bacap[rodadaAgora() + '_' + S.eu])))); if (on && !e) { e = document.createElement('div'); e.id = 'rec'; e.innerHTML = '<span>Sua banca zerou.</span><button data-a="recarga">🔄 Recarregar R$ 100,00 fake</button>'; document.body.append(e); } else if (!on && e) e.remove(); }, 400);
+setInterval(() => { olharRecarga(); let e = $('#rec'); const on = !!(S.eu && eu() && FIXAS[S.aba] && RC.ok && RC.conta === S.eu && saldoVivo() < 500 && !VO.n); if (on && !e) { e = document.createElement('div'); e.id = 'rec'; e.innerHTML = '<span>Sua banca zerou.</span><button data-a="recarga">🔄 Recarregar R$ 100,00 fake</button>'; document.body.append(e); } else if (!on && e) e.remove(); }, 400);
 let ultima = '', fila = 0, telaV = '';
 // Atualiza só o que mudou, sem recriar os campos: recriar fechava o teclado do celular a cada letra
 function remendar(a, b) {
@@ -109,7 +134,7 @@ const A = {
   aba: irAba, auth: v => { S.auth = v; S.form.senha = S.form.senha2 = ''; S.avisos = []; }, avatar: v => S.form.avatar = v, cor: v => S.form.cor = v, nome: v => { S.form.nome = v; S.form.senha = ''; setTimeout(() => $('#senha')?.focus(), 60); },
   sair: () => { sumir(); S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; scrollTo(0, 0); },
   atualizar: async () => { await buscarJogos(); await placaresAoVivo(); await liquidar(); avisar(S.meta ? `Tudo sincronizado. Jogos e odds são de ${quando(S.meta.em)}.` : 'Tudo sincronizado.'); },
-  recarga: () => seguro(async () => { await mexer('contas/' + S.eu, c => c.saldo < 500 ? { saldo: c.saldo + 10000, recargas: c.recargas + 1 } : null); avisar('Banca recarregada com R$ 100,00 fake!'); }),
+  recarga: () => seguro(async () => { const g = await jogoAberto(); if (g) { mudaRC(false, g); throw new Error(avisoRec(g)); } let ok; await mexer('contas/' + S.eu, c => { ok = c.saldo < 500; return ok ? { saldo: c.saldo + 10000, recargas: c.recargas + 1 } : null; }); if (ok) avisar('Banca recarregada com R$ 100,00 fake!'); }),
   filtro: v => S.filtro = v, liga: v => S.liga = v, abrir: v => S.abertos[v] = !S.abertos[v], sel: togSel, maisj: () => S.max = (S.max || 40) + 40, compb: () => compartilhar(S.bilhete, S.valor), compa: v => { const b = S.apostas[v]; if (b) compartilhar(b.sels, (b.valor / 100).toFixed(2).replace('.', ',')); }, fechalnk: () => S.link = '', limparBil: () => { S.bilhete = []; S.veio = ''; }, valor: v => S.valor = v, apostar: () => seguro(apostar),
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
   bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = false; bacTick(); },
