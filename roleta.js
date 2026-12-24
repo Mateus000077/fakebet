@@ -21,13 +21,13 @@ function rolAviso(t) { RB.msg = t; rolTick(); clearTimeout(RB.m); RB.m = setTime
 function minhas() { const r = rRod(); if (RB.rod !== r || RB.conta !== S.eu) { if (RB.conta === S.eu && somaR(RB.ap)) RB.ult = RB.ap; if (RB.conta !== S.eu) RB.ult = {}; RB.rod = r; RB.conta = S.eu; RB.ap = { ...(S.rolap[r + '_' + S.eu]?.ap || {}) }; RB.pago = somaR(RB.ap); RB.hist = []; } return RB.ap; }
 function rolMuda(novo) {
   if (S.leitura) return avisar('Você só pode ver. Peça ao dono permissão de edição para jogar.', 'ruim'); const at = minhas(); if (rSeg() >= RFECHA - .7) return rolAviso('Apostas encerradas. Espere a próxima rodada.');
-  for (const k in novo) if (!novo[k]) delete novo[k]; const t = somaR(novo); if (t - RB.pago > eu().saldo) return rolAviso('Saldo fake insuficiente para essa ficha.');
+  for (const k in novo) if (!novo[k]) delete novo[k]; const t = somaR(novo); if (t - RB.pago > saldoVivo()) return rolAviso('Saldo fake insuficiente para essa ficha.');
   RB.hist.push(at); RB.ap = novo; rolTick(); clearTimeout(RB.t); RB.t = setTimeout(rolSalva, 400);
 }
 const porFichas = (o, mult = 1) => { const n = { ...minhas() }; for (const k in o) n[k] = (n[k] || 0) + o[k] * RB.ficha * 100 * mult; rolMuda(n); };
 async function rolSalva() {
   if (RB.enviando) { RB.t = setTimeout(rolSalva, 150); return; } const ap = { ...RB.ap }, r = RB.rod, t = somaR(ap), dif = t - RB.pago, c = eu(), id = r + '_' + c.id; if (!dif && JSON.stringify(S.rolap[id]?.ap || {}) === JSON.stringify(ap)) return; RB.enviando = true;
-  try { if (dif > 0) await debitar(c.id, dif); const d = { r, conta: c.id, nome: nomePub(c), avatar: c.avatar, cor: c.cor, ap, ab: true }; S.rolap[id] = { id, ...d }; await db.doc('rolap/' + id).set(d); if (dif < 0) await creditar(c.id, -dif); if (RB.rod === r) RB.pago = t; } catch (e) { RB.ap = {}; RB.pago = 0; rolAviso(e.code ? 'Não deu para salvar a aposta.' : e.message); }
+  try { if (dif > 0) { RB.pago = t; await mover(dif); } const d = { r, conta: c.id, nome: nomePub(c), avatar: c.avatar, cor: c.cor, ap, ab: true }; S.rolap[id] = { id, ...d }; await db.doc('rolap/' + id).set(d); if (dif < 0) { const q = mover(dif); if (RB.rod === r) RB.pago = t; await q; } } catch (e) { RB.ap = { ...(S.rolap[id]?.ap || {}) }; RB.pago = somaR(RB.ap); rolAviso(e.code ? 'Não deu para salvar a aposta.' : e.message); }
   RB.enviando = false; rolTick();
 }
 async function sortearRol(r) {
@@ -96,7 +96,7 @@ function anima() {
 function rolTick() {
   if (S.aba !== 'roleta' || !$('#rol') || !eu()) return; const r = rRod(), s = rSeg(), ap = minhas(), T = somaR(ap), abre = s < RFECHA, gir = !abre && s < RGIRA, L = apRol(r); if (!abre && L.length && !S.rolrod[r]) sortearRol(r); const res = !abre && !gir && (!L.length || S.rolrod[r]) ? rolN(r) : null;
   setT('rlst', abre ? (s > RFECHA - 5 ? `Últimas apostas: ${Math.ceil(RFECHA - s)} s` : `Apostas abertas: ${Math.ceil(RFECHA - s)} s`) : gir ? 'Apostas encerradas' : `Próxima: ${Math.ceil(RD - s)} s`); $('#rlb').style.width = (abre ? (1 - s / RFECHA) * 100 : gir ? 100 : (RD - s) / (RD - RGIRA) * 100) + '%'; $('#rol').classList.toggle('gira', !abre); $('#rol').classList.toggle('pistav', !!RB.pista); if (!abre && !RB.raf) RB.raf = requestAnimationFrame(anima); $('#rlvi').classList.toggle('on', !!RB.pista); $('#rlvi').lastChild.textContent = RB.pista ? 'Mesa' : 'Vizinhos'; $('#rol').classList.toggle('corre', abre && s > RFECHA - 5);
-  setT('rls', realC(eu().saldo - (T - RB.pago))); setT('rlv', String(RB.viz)); $('#rlap').classList.toggle('on', RB.apaga);
+  setT('rls', realC(saldoVivo() - (T - RB.pago))); setT('rlv', String(RB.viz)); $('#rlap').classList.toggle('on', RB.apaga);
   setH('rlres', res === null ? '' : `<b class="${corN(res)}">${res}</b><small>${res ? `${VERM.has(res) ? 'Vermelho' : 'Preto'} · ${res % 2 ? 'Ímpar' : 'Par'} · ${res < 19 ? '1–18' : '19–36'}` : 'Zero'}</small>`);
   document.querySelectorAll('#pano .cz').forEach(e => e.classList.toggle('sai', res !== null && numsDe(e.dataset.v).includes(res)));
   setH('rlf', Object.entries(ap).map(([k, v]) => { const [x, y] = CENTRO[k] || [0, 0]; return `<span class="${res !== null && !numsDe(k).includes(res) ? 'perde' : ''}" style="--x:${x};--y:${y}">${fichaDe(v)}</span>`; }).join(''));

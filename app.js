@@ -1,5 +1,5 @@
 // Telas gerais, eventos e ligação com o banco
-const ABAS = [['futebol', '⚽', 'Futebol'], ['tenis', '🎾', 'Tênis'], ['mesa', '🏓', 'Tênis de Mesa'], ['bacbo', '🎲', 'Bac Bo'], ['roleta', '🎡', 'Roleta'], ['truco', '🃏', 'Truco'], ['bilhete', '🎟️', 'Bilhete'], ['meus', '🧾', 'Meus bilhetes'], ['ranking', '🏆', 'Ranking'], ['transf', '💸', 'Transferir']];
+const ABAS = [['futebol', '⚽', 'Futebol'], ['tenis', '🎾', 'Tênis'], ['mesa', '🏓', 'Tênis de Mesa'], ['bacbo', '🎲', 'Bac Bo'], ['roleta', '🎡', 'Roleta'], ['aviao', '✈️', 'Aviãozinho'], ['mines', '💣', 'Mines'], ['truco', '🃏', 'Truco'], ['mov', '🕒', 'Movimentações'], ['bilhete', '🎟️', 'Bilhete'], ['meus', '🧾', 'Meus bilhetes'], ['ranking', '🏆', 'Ranking'], ['transf', '💸', 'Transferir']];
 const TF = { para: '', valor: '', busca: '' };
 const marca = `<div class="marca"><span class="logo">${IC.trofeu}</span><div><b>Fake<i>Bet</i></b><small>SIMULAÇÃO FAKE</small></div></div>`;
 const avisoFake = '<p class="aviso"><b class="am">SIMULAÇÃO FAKE:</b> banca, odds e prêmios são de mentira. Sem dinheiro real, sem depósito, sem saque.</p>';
@@ -10,12 +10,12 @@ const linhaRank = (c, i) => { const l = lucro(c), p = pend(c.id); return `<div c
 
 const btMenu = `<button class="red2 bmn" data-a="menu" aria-label="Abrir menu" title="Menu">${IC.menu}</button>`;
 const btVolta = `<button class="voltar" data-a="aba" data-v="futebol" aria-label="Voltar para o início" title="Voltar">${IC.volta}</button>`;
-const GRUPOS = [['Apostas', ['futebol', 'tenis', 'mesa', 'bilhete', 'meus']], ['Cassino', ['roleta', 'bacbo']], ['Com os amigos', ['truco', 'transf', 'ranking']]];
+const GRUPOS = [['Apostas', ['futebol', 'tenis', 'mesa', 'bilhete', 'meus']], ['Cassino', ['aviao', 'mines', 'roleta', 'bacbo']], ['Com os amigos', ['truco', 'transf', 'ranking']]];
 function gaveta() {
   if (!S.menu || !S.eu || !eu()) return ''; const c = eu();
   return `<div class="gfundo" data-a="menu"></div><aside class="gav" role="dialog" aria-label="Menu"><div class="gt">${marca}<button class="red2" data-a="menu" aria-label="Fechar menu">${IC.x}</button></div><div class="gu">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${real(c.saldo)}</small></span></div>
   ${GRUPOS.map(([t, l]) => `<h4>${t}</h4><ul>${l.map(k => { const [, e, n] = ABAS.find(x => x[0] === k); return `<li><button class="${S.aba === k ? 'on' : ''}" data-a="aba" data-v="${k}"><span>${e}</span>${n}${k === 'bilhete' && S.bilhete.length ? `<em>${S.bilhete.length}</em>` : ''}</button></li>`; }).join('')}</ul>`).join('')}
-  <h4>Conta</h4><ul><li><button class="${S.aba === 'config' ? 'on' : ''}" data-a="aba" data-v="config"><span>⚙️</span>Configurações</button></li><li><button data-a="sair"><span>🔁</span>Trocar de conta</button></li></ul></aside>`;
+  <h4>Conta</h4><ul><li><button class="${S.aba === 'config' ? 'on' : ''}" data-a="aba" data-v="config"><span>⚙️</span>Configurações</button></li><li><button data-a="sair"><span>🔁</span>Trocar de conta</button></li></ul><h4>Jogadores</h4><ul><li><button class="${S.aba === 'mov' ? 'on' : ''}" data-a="aba" data-v="mov"><span>🕒</span>Movimentações</button></li></ul></aside>`;
 }
 function telaLogin() {
   const n = visiveis().length, f = S.form, cr = S.auth === 'criar', R = ranking();
@@ -60,17 +60,25 @@ const recarga = () => eu().saldo < 500 ? `<p class="aviso rec">Sua banca está q
 const SINAL = 180000;
 const online = () => visiveis().filter(c => c.id === S.eu || Date.now() - (c.visto || 0) < SINAL + 75000).sort((a, b) => (b.id === S.eu) - (a.id === S.eu) || a.nome.localeCompare(b.nome));
 let ultSinal = 0;
-function sinal(forca) { if (!S.eu || !db || eu()?.adm || document.hidden || !forca && Date.now() - ultSinal < SINAL) return; ultSinal = Date.now(); db.doc('contas/' + S.eu).update({ visto: ultSinal }).catch(e => console.warn(e)); }
-function sumir(id = S.eu) { if (!id || !db || S.contas[id]?.adm || !ultSinal) return; ultSinal = 0; db.doc('contas/' + id).update({ visto: 0 }).catch(() => { }); }
+function sinal(forca) { if (!S.eu || !db || eu()?.adm || document.hidden || !forca && Date.now() - ultSinal < SINAL) return; ultSinal = Date.now(); db.doc('contas/' + S.eu).update({ visto: ultSinal, ult: ultSinal }).catch(e => console.warn(e)); }
+function sumir(id = S.eu) { if (!id || !db || S.contas[id]?.adm || !ultSinal) return; ultSinal = 0; db.doc('contas/' + id).update({ visto: 0, ult: Date.now() }).catch(() => { }); }
 setInterval(() => sinal(), 20000); document.addEventListener('visibilitychange', () => sinal()); addEventListener('pagehide', () => sumir());
+const estaOn = c => c.id === S.eu || Date.now() - (c.visto || 0) < SINAL + 75000;
+function ha(ms) { const m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24); return m < 1 ? 'há menos de 1 minuto' : m < 60 ? `há ${plural(m, 'minuto')}` : h < 24 ? `há ${plural(h, 'hora')}${m % 60 && h < 6 ? ` e ${m % 60} min` : ''}` : `há ${plural(d, 'dia')}`; }
+function telaMov() {
+  const u = c => Math.max(c.ult || 0, c.visto || 0), L = visiveis().map(c => ({ c, on: estaOn(c), u: u(c) })).sort((a, b) => b.on - a.on || b.u - a.u || a.c.nome.localeCompare(b.c.nome));
+  return `<div class="col5"><h2>${IC.hist} Movimentações</h2><p class="sub">Quem está no site agora e quando cada um entrou pela última vez.</p><div class="movs">${L.map(({ c, on, u }) => `<div class="mov ${on ? 'on' : ''}">${av(c)}<span><b>${esc(c.nome)}${c.id === S.eu ? ' <em>você</em>' : ''}</b><small>${on ? 'Online agora' : u ? `Online pela última vez ${ha(Date.now() - u)}` : 'Ainda não entrou no site novo'}</small></span>${!on && u ? `<time class="mono">${quando(u)}</time>` : ''}<i></i></div>`).join('')}</div></div>`;
+}
 function quemOnline() { const L = online(); return `<section class="onl" aria-label="Jogadores online"><b><i></i>${L.length} online</b><div data-keep="onl">${L.map(c => `<span style="--c:${c.cor}">${av(c, 'p')}${esc(c.nome)}${c.id === S.eu ? ' <em>você</em>' : ''}</span>`).join('')}</div>${L.length === 1 && L[0].id === S.eu ? '<small>Só você por enquanto.</small>' : ''}</section>`; }
 function telaApp() {
-  const atual = ABAS.find(x => x[0] === S.aba) || ['config', '⚙️', 'Configurações'], c = eu(), pos = ranking().findIndex(x => x.id === c.id) + 1, T = { ranking: telaRanking, transf: telaTransf, meus: telaMeus, truco: telaTruco, config: telaConfig, bilhete: () => `<div class="col5">${painelBilhete()}</div>` };
+  const atual = ABAS.find(x => x[0] === S.aba) || ['config', '⚙️', 'Configurações'], c = eu(), pos = ranking().findIndex(x => x.id === c.id) + 1, T = { ranking: telaRanking, transf: telaTransf, meus: telaMeus, truco: telaTruco, config: telaConfig, mov: telaMov, bilhete: () => `<div class="col5">${painelBilhete()}</div>` };
   if (S.aba === 'truco' && TR.mesa) { const m = S.mesas[TR.mesa]; if (m && m.st !== 'cancelada' && m.js.some(j => j.id === S.eu)) return mesaTruco(m); }
   return `<header class="topo"><div class="l1"><div class="lm">${btMenu}${marca}</div><div class="dirt"><div class="saldo">${IC.carteira}<div><small>SALDO FAKE<i> · ${esc(c.nome)} · ${c.adm ? 'conta oculta' : pos + '° lugar'}</i></small>${cabe(real(c.saldo), 18)}</div></div><div class="uz">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${c.adm ? 'conta oculta' : pos + '° no ranking'}</small></span><button data-a="sair">${IC.troca} Sair</button></div><button class="red2" data-a="atualizar" aria-label="Atualizar" title="Atualizar">${IC.att}</button><button class="red2 ${S.aba === 'config' ? 'on' : ''}" data-a="aba" data-v="config" aria-label="Configurações" title="Configurações">${IC.config}</button></div></div>
   <p class="onde">${S.aba === 'futebol' ? '' : btVolta}<span>${atual[1]}</span> ${atual[2]}${S.bilhete.length && S.aba !== 'bilhete' ? `<button class="chip vdt" data-a="aba" data-v="bilhete">🎟️ Bilhete <b>${S.bilhete.length}</b></button>` : ''}</p></header>
   <main>${avisoFake}${S.leitura ? '<p class="aviso ruim">Você está só olhando.</p>' : ''}${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${recarga()}${S.aba === 'futebol' ? quemOnline() : ''}${(T[S.aba] || (() => telaEsporte(S.aba)))()}</main>`;
 }
+// Telas de jogo: montadas uma vez e atualizadas por dentro
+const FIXAS = { bacbo: [telaBac, bacTick, 'tbac'], roleta: [telaRol, rolTick, 'trol'], aviao: [telaAv, avTick, 'tavi'], mines: [telaMn, mnTick, 'tmni'] };
 let ultima = '', fila = 0, telaV = '';
 // Atualiza só o que mudou, sem recriar os campos: recriar fechava o teclado do celular a cada letra
 function remendar(a, b) {
@@ -81,17 +89,17 @@ function remendar(a, b) {
 }
 function render() { if (!fila) fila = requestAnimationFrame(desenhar); }
 function desenhar() {
-  fila = 0; precisa(S.aba); if (S.eu && S.pronto && !eu()) S.eu = null; const bac = S.eu && S.aba === 'bacbo', rol = S.eu && S.aba === 'roleta', h = !S.eu ? telaLogin() : bac ? telaBac() : rol ? telaRol() : telaApp(), root = $('#app');
-  const telaA = S.eu + '|' + S.aba; if (h !== ultima && telaA === telaV && !bac && !rol) { const t = document.createElement('template'); t.innerHTML = h; const B = [...t.content.childNodes], A = [...root.childNodes]; B.forEach((n, i) => A[i] ? remendar(A[i], n) : root.append(n)); A.slice(B.length).forEach(n => n.remove()); ultima = h; document.body.className = S.eu && $('.tmesa') ? 'ttruco' : ''; }
+  fila = 0; precisa(S.aba); if (S.eu && S.pronto && !eu()) S.eu = null; const fixa = S.eu && FIXAS[S.aba], bac = S.eu && S.aba === 'bacbo', h = !S.eu ? telaLogin() : fixa ? fixa[0]() : telaApp(), root = $('#app');
+  const telaA = S.eu + '|' + S.aba; if (h !== ultima && telaA === telaV && !fixa) { const t = document.createElement('template'); t.innerHTML = h; const B = [...t.content.childNodes], A = [...root.childNodes]; B.forEach((n, i) => A[i] ? remendar(A[i], n) : root.append(n)); A.slice(B.length).forEach(n => n.remove()); ultima = h; document.body.className = S.eu && $('.tmesa') ? 'ttruco' : ''; }
   telaV = telaA;
   if (h !== ultima) {
     const a = document.activeElement, id = a && root.contains(a) && a.id, sel = id && a.selectionStart, ss = id && a.selectionEnd, keep = {}; root.querySelectorAll('[data-keep]').forEach(e => keep[e.dataset.keep] = [e.scrollLeft, e.scrollTop]); const y = scrollY;
     root.innerHTML = h; ultima = h; root.querySelectorAll('[data-keep]').forEach(e => { const k = keep[e.dataset.keep]; if (k) { e.scrollLeft = k[0]; e.scrollTop = k[1]; } });
     if (id) { const e = document.getElementById(id); if (e) { e.focus({ preventScroll: true }); try { if (sel !== null && e.setSelectionRange) e.setSelectionRange(sel, ss); } catch { } } } scrollTo(0, y);
-    document.body.className = !S.eu ? '' : bac ? 'tbac' : rol ? 'trol' : $('.tmesa') ? 'ttruco' : '';
+    document.body.className = !S.eu ? '' : fixa ? fixa[2] : $('.tmesa') ? 'ttruco' : '';
   }
   const g = $('#gav'), gh = gaveta(); if (g._h !== gh) { const era = !!g._h; g._h = gh; g.innerHTML = gh; if (gh && !era) g.querySelector('.gt button').focus({ preventScroll: true }); if (!gh && era) $('[data-a=menu]')?.focus({ preventScroll: true }); }
-  if (rol) rolTick();
+  if (fixa && !bac) fixa[1]();
   if (bac) { bacTick(); const f = $('#fichas'); if (f && !f._ok) { f._ok = 1; const b = f.querySelector('.on'); if (b) f.scrollLeft = b.offsetLeft - f.clientWidth / 2; } }
 }
 function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = false; render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
@@ -104,13 +112,13 @@ const A = {
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
   bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = false; bacTick(); },
   trnovo: () => TR.criando = true, trcancela: () => TR.criando = false, trn: v => TR.n = +v, trd: v => TR.d = v, trv: v => TR.valor = v, trcriar: () => seguro(criarMesa), trentra: (v, k) => seguro(() => entrarMesa(v, +k)), trmesa: v => TR.mesa = v, trlobby: () => { TR.mesa = null; TR.saindo = false; }, trsaindo: () => TR.saindo = true, trficar: () => TR.saindo = false, trsai: v => seguro(() => sairMesa(v)), trjoga: (v, k) => seguro(() => jogarCarta(v, k)), trpede: v => seguro(() => pedir(v)), trsim: v => seguro(() => responder(v, true)), trnao: v => seguro(() => responder(v, false)),
-  menu: () => S.menu = !S.menu, ...A_ROL
+  menu: () => S.menu = !S.menu, ...A_ROL, ...A_AV, ...A_MN
 };
-const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v};
+const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v, ...C_AV, ...C_MN};
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.k); desenhar(); });
 document.addEventListener('input', e => { const k = e.target.dataset?.i; if (!k) return; if (k.startsWith('f.')) S.form[k.slice(2)] = e.target.value; else campos[k](e.target.value); render(); });
-document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; seguro(f === 'criar' ? criarConta : f === 'entrar' ? entrar : trocarSenha); });
-setInterval(() => { if (S.eu && ESP[S.aba]) render(); }, 30000);
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; seguro(f === 'criar' ? criarConta : f === 'entrar' ? entrar : f === 'avchat' ? falarAv : trocarSenha); });
+setInterval(() => { if (S.eu && (ESP[S.aba] || S.aba === 'mov')) render(); }, 30000);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.menu) { S.menu = false; render(); } });
 
 // Liga no banco
@@ -126,6 +134,8 @@ function precisa(aba) {
   if (!S.eu) return;
   if (aba === 'bacbo') uma('bac', () => { ouvir(db.collection('bacap').where('ab', '==', true), abertas('bacap')); rodadas('bacrod', 25); });
   if (aba === 'roleta') uma('rol', () => { ouvir(db.collection('rolap').where('ab', '==', true), abertas('rolap')); rodadas('rolrod', 40); });
+  if (aba === 'aviao') { uma('aviao', ligarAviao); if (AV.quem !== S.eu) { AV.quem = S.eu; AV.P = [novoPainel(), novoPainel()]; AV.minhas = null; recuperarAv(); } }
+  if (aba === 'mines' && MN.quem !== S.eu) { MN.quem = S.eu; MN.rod = 0; MN.plano.clear(); abrirMines(); }
   if (aba === 'truco') uma('truco', () => ouvir(db.collection('mesas').orderBy('em', 'desc').limit(15), mapa('mesas', x => x.js)));
   if (aba === 'meus') uma('meus', () => meuOuvir(db.collection('apostas').where('conta', '==', S.eu).limit(300), s => { S.ap2 = {}; s.docs.forEach(d => S.ap2[d.id] = { ...d.data(), id: d.id }); juntarAp(); }));
   if (aba === 'transf') uma('transf', () => { const T = {}, g = k => s => { T[k] = s.docs.map(d => d.data()); S.transf = Object.values(T).flat(); }; ['de', 'para'].forEach(k => meuOuvir(db.collection('transf').where(k, '==', S.eu).limit(100), g(k))); });
@@ -133,7 +143,7 @@ function precisa(aba) {
 const juntarAp = () => { S.apostas = { ...S.ap2, ...S.ap1 }; };
 // Ao entrar: paga o que ficou aberto de uma visita anterior
 async function entrou() {
-  sinal(true);
+  sinal(true); MN.quem = AV.quem = null; recuperarAv();
   soMeu.splice(0).forEach(f => f()); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
   for (const nome of ['bacap', 'rolap']) try { const s = await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get(); s.docs.forEach(d => { S[nome][d.id] ||= { ...d.data(), id: d.id }; }); } catch (e) { console.warn(e); }
 }

@@ -16,18 +16,18 @@ function apostarBac(area) {
   if (segundo() >= 16.5) return bacAviso('Apostas fechadas. Espere a próxima rodada.');
   if (BB.rod !== r) { BB.rod = r; BB.pend = { j: 0, b: 0, e: 0 }; }
  
-  if (eu().saldo - totAp(BB.pend) < v) return bacAviso('Saldo fake insuficiente para essa ficha.');
+  if (saldoVivo() - totAp(BB.pend) < v) return bacAviso('Saldo fake insuficiente para essa ficha.');
   BB.pend[area] += v; bacTick(); clearTimeout(BB.t); BB.t = setTimeout(enviarBac, 450);
 }
 async function enviarBac() {
-  const p = BB.pend, r = BB.rod, t = totAp(p), id = r + '_' + S.eu, c = eu(); if (!t || BB.enviando) return; BB.enviando = true; BB.pend = { j: 0, b: 0, e: 0 };
+  const p = BB.pend, r = BB.rod, t = totAp(p), id = r + '_' + S.eu, c = eu(); if (!t || BB.enviando) return; BB.enviando = true; BB.voo = { ...p, r }; BB.pend = { j: 0, b: 0, e: 0 };
   try {
-    await debitar(c.id, t);
+    await mover(t);
     const a = S.bacap[id] || { r, conta: c.id, nome: c.nome, avatar: c.avatar, cor: c.cor, j: 0, b: 0, e: 0 };
-    const n = { r, conta: c.id, nome: c.nome, avatar: c.avatar, cor: c.cor, j: a.j + p.j, b: a.b + p.b, e: a.e + p.e, ab: true }; S.bacap[id] = { id, ...n };
+    const n = { r, conta: c.id, nome: c.nome, avatar: c.avatar, cor: c.cor, j: a.j + p.j, b: a.b + p.b, e: a.e + p.e, ab: true }; S.bacap[id] = { id, ...n }; BB.voo = null;
     await db.doc('bacap/' + id).set(n);
   } catch (e) { bacAviso(e.code ? 'Não deu para salvar a aposta.' : e.message); }
-  BB.enviando = false; if (totAp(BB.pend)) enviarBac(); bacTick();
+  BB.voo = null; BB.enviando = false; if (totAp(BB.pend)) enviarBac(); bacTick();
 }
 let bmsg = ''; function bacAviso(t) { bmsg = t; bacTick(); clearTimeout(BB.m); BB.m = setTimeout(() => { bmsg = ''; bacTick(); }, 2500); }
 // Só sorteia quando alguém apostou; o primeiro navegador a abrir a rodada grava para todos
@@ -71,13 +71,13 @@ const setH = (id, h) => { const e = document.getElementById(id); if (e && e._h !
 const setT = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
 function bacTick() {
   if (S.aba !== 'bacbo' || !$('#bac') || !eu()) return;
-  const r = rodadaAgora(), s = segundo(), ap = apRod(r), meu = S.bacap[r + '_' + S.eu], p = BB.rod === r ? BB.pend : { j: 0, b: 0, e: 0 }, m = k => (meu?.[k] || 0) + p[k], tm = m('j') + m('b') + m('e');
+  const r = rodadaAgora(), s = segundo(), ap = apRod(r), meu = S.bacap[r + '_' + S.eu], p = BB.rod === r ? BB.pend : { j: 0, b: 0, e: 0 }, vv = BB.voo?.r === r ? BB.voo : null, m = k => (meu?.[k] || 0) + p[k] + (vv?.[k] || 0), tm = m('j') + m('b') + m('e');
   const rod = S.bacrod[r], abre = s < 17, rola = s >= 17 && s < 21, tem = ap.length > 0;
   if (!abre && s > 17.6 && tem && !rod) sortearBac(r);
   const mostra = !abre && !rola && rod?.d;
   setT('bn', String(Math.ceil(abre ? 17 - s : 30 - s))); setT('bf', abre ? `Apostas: ${Math.ceil(17 - s)}s` : rola ? 'Rolando...' : `Próxima: ${Math.ceil(30 - s)}s`);
   const c = $('#bc'); c.style.strokeDashoffset = abre ? 100 - (17 - s) / 17 * 100 : 100 - (30 - s) / 13 * 100; c.style.stroke = abre ? '#fff' : '#facc15';
-  setT('bs', realC(eu().saldo - totAp(p))); setT('bs2', real(eu().saldo - totAp(p))); setT('bh', '# ' + horaRod(r));
+  setT('bs', realC(saldoVivo() - totAp(p))); setT('bs2', real(saldoVivo() - totAp(p))); setT('bh', '# ' + horaRod(r));
   for (let i = 0; i < 4; i++) { const e = $('#d' + i); e.classList.toggle('fora', abre); e.classList.toggle('rola', rola && tem); setH('d' + i, dado(mostra ? rod.d[i] : rola && tem ? 1 + (Math.floor(Date.now() / 110) + i * 2) % 6 : 0)); }
   const face = (a, b) => abre ? '' : `<span class="faces ${mostra ? '' : 'q'}"><i>${dado(mostra ? a : 0)}</i><i>${dado(mostra ? b : 0)}</i></span><strong>${mostra ? a + b : '?'}</strong>`;
   setH('rj', face(rod?.d?.[0], rod?.d?.[1])); setH('rb', face(rod?.d?.[2], rod?.d?.[3]));

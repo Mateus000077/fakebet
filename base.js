@@ -68,8 +68,16 @@ function mexer(caminho, fn) {
 const creditar = (conta, cent, extra) => mexer('contas/' + conta, c => ({ saldo: c.saldo + cent, ...(extra ? extra(c) : {}) }));
 async function debitar(conta, cent, extra) {
   let ok = false;
-  await mexer('contas/' + conta, c => { ok = false; if (c.saldo < cent) return null; ok = true; return { saldo: c.saldo - cent, ...(extra ? extra(c) : {}) }; });
-  if (!ok) throw new Error('Saldo fake insuficiente.');
+  const r = await mexer('contas/' + conta, c => { ok = false; if (c.saldo < cent) return null; ok = true; return { saldo: c.saldo - cent, ...(extra ? extra(c) : {}) }; });
+  if (!ok) throw new Error('Saldo fake insuficiente.'); return r;
+}
+// Saldo na tela durante os jogos: muda na hora do toque e não pisca enquanto o banco confirma
+const VO = { n: 0, v: 0, base: 0, id: null };
+const saldoVivo = () => VO.n && VO.id === S.eu ? VO.base - VO.v : eu()?.saldo ?? 0;
+async function mover(cent) { // positivo gasta, negativo recebe
+  const id = S.eu; if (!cent) return; if (!VO.n || VO.id !== id) Object.assign(VO, { n: 0, v: 0, base: S.contas[id].saldo, id }); VO.n++; VO.v += cent;
+  try { const r = await (cent > 0 ? debitar(id, cent) : creditar(id, -cent)); if (VO.id === id) VO.fim = r?.saldo; } catch (e) { if (VO.id === id) VO.v -= cent; throw e; }
+  finally { if (VO.id === id && --VO.n === 0) { if (VO.fim !== undefined && S.contas[id]) S.contas[id].saldo = VO.fim; VO.v = 0; VO.fim = undefined; } }
 }
 async function seguro(fn) {
   if (S.ocupado) return; if (S.leitura) return avisar('Você só pode ver. Peça ao dono permissão de edição para jogar.', 'ruim');
