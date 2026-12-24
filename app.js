@@ -1,5 +1,5 @@
 // Telas gerais, eventos e ligação com o banco
-const ABAS = [['futebol', '⚽', 'Futebol'], ['tenis', '🎾', 'Tênis'], ['mesa', '🏓', 'Tênis de Mesa'], ['bacbo', '🎲', 'Bac Bo'], ['roleta', '🎡', 'Roleta'], ['aviao', '✈️', 'Aviãozinho'], ['mines', '💣', 'Mines'], ['penalti', '🥅', 'Pênaltis x1'], ['truco', '🃏', 'Truco'], ['mov', '🕒', 'Movimentações'], ['bilhete', '🎟️', 'Bilhete'], ['meus', '🧾', 'Meus bilhetes'], ['ranking', '🏆', 'Ranking'], ['transf', '💸', 'Transferir']];
+const ABAS = [['futebol', '⚽', 'Futebol'], ['tenis', '🎾', 'Tênis'], ['mesa', '🏓', 'Tênis de Mesa'], ['bacbo', '🎲', 'Bac Bo'], ['tigre', '🐯', 'Tigre Craque'], ['estudio', '🎙️', 'Estúdio Futebol'], ['roleta', '🎡', 'Roleta'], ['aviao', '✈️', 'Aviãozinho'], ['mines', '💣', 'Mines'], ['truco', '🃏', 'Truco'], ['mov', '🕒', 'Movimentações'], ['bilhete', '🎟️', 'Bilhete'], ['meus', '🧾', 'Meus bilhetes'], ['ranking', '🏆', 'Ranking'], ['transf', '💸', 'Transferir']];
 const TF = { para: '', valor: '', busca: '' };
 const marca = `<div class="marca"><span class="logo">${IC.trofeu}</span><div><b>Fake<i>Bet</i></b><small>SIMULAÇÃO FAKE</small></div></div>`;
 const avisoFake = '<p class="aviso"><b class="am">SIMULAÇÃO FAKE:</b> banca, odds e prêmios são de mentira. Sem dinheiro real, sem depósito, sem saque.</p>';
@@ -10,7 +10,7 @@ const linhaRank = (c, i) => { const l = lucro(c), p = pend(c.id); return `<div c
 
 const btMenu = `<button class="red2 bmn" data-a="menu" aria-label="Abrir menu" title="Menu">${IC.menu}</button>`;
 const btVolta = `<button class="voltar" data-a="aba" data-v="futebol" aria-label="Voltar para o início" title="Voltar">${IC.volta}</button>`;
-const GRUPOS = [['Apostas', ['futebol', 'tenis', 'mesa', 'bilhete', 'meus']], ['Cassino', ['aviao', 'mines', 'roleta', 'bacbo']], ['Com os amigos', ['penalti', 'truco', 'transf', 'ranking']]];
+const GRUPOS = [['Apostas', ['futebol', 'tenis', 'mesa', 'bilhete', 'meus']], ['Cassino', ['tigre', 'estudio', 'aviao', 'mines', 'roleta', 'bacbo']], ['Com os amigos', ['truco', 'transf', 'ranking']]];
 function gaveta() {
   if (!S.menu || !S.eu || !eu()) return ''; const c = eu();
   return `<div class="gfundo" data-a="menu"></div><aside class="gav" role="dialog" aria-label="Menu"><div class="gt">${marca}<button class="red2" data-a="menu" aria-label="Fechar menu">${IC.x}</button></div><div class="gu">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${real(c.saldo)}</small></span></div>
@@ -78,9 +78,9 @@ function telaApp() {
   <main>${avisoFake}${S.leitura ? '<p class="aviso ruim">Você está só olhando.</p>' : ''}${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${recarga()}${S.link ? `<div class="modal"><div class="painel"><h3>Link do bilhete<button class="limpar" data-a="fechalnk" aria-label="Fechar">${IC.x}</button></h3><p>Copie e mande para quem quiser:</p><input class="lnk" readonly value="${esc(S.link)}"></div></div>` : ''}${S.aba === 'futebol' ? quemOnline() : ''}${(T[S.aba] || (() => telaEsporte(S.aba)))()}</main>`;
 }
 // Telas de jogo: montadas uma vez e atualizadas por dentro
-const FIXAS = { bacbo: [telaBac, bacTick, 'tbac'], roleta: [telaRol, rolTick, 'trol'], aviao: [telaAv, avTick, 'tavi'], mines: [telaMn, mnTick, 'tmni'], penalti: [telaPen, penTick, 'tpen'] };
+const FIXAS = { bacbo: [telaBac, bacTick, 'tbac'], roleta: [telaRol, rolTick, 'trol'], aviao: [telaAv, avTick, 'tavi'], mines: [telaMn, mnTick, 'tmni'], estudio: [telaEs, esTick, 'testu'], tigre: [telaTg, tgTick, 'ttig'] };
 // Botão de recarga também dentro dos jogos de tela cheia
-setInterval(() => { let e = $('#rec'); const on = !!(S.eu && eu() && FIXAS[S.aba] && saldoVivo() < 500 && !VO.n && S.aba && !(S.aba === 'penalti' && PN.m) && !(S.aba === 'bacbo' && (totAp(BB.pend) || totAp(S.bacap[rodadaAgora() + '_' + S.eu])))); if (on && !e) { e = document.createElement('div'); e.id = 'rec'; e.innerHTML = '<span>Sua banca zerou.</span><button data-a="recarga">🔄 Recarregar R$ 100,00 fake</button>'; document.body.append(e); } else if (!on && e) e.remove(); }, 400);
+setInterval(() => { let e = $('#rec'); const on = !!(S.eu && eu() && FIXAS[S.aba] && saldoVivo() < 500 && !VO.n && S.aba && !(S.aba === 'tigre' && (TG.gir || TG.net || TG.rod)) && !(S.aba === 'estudio' && (totE(ES.pend) || ES.m && ES.m.pago === undefined)) && !(S.aba === 'bacbo' && (totAp(BB.pend) || totAp(S.bacap[rodadaAgora() + '_' + S.eu])))); if (on && !e) { e = document.createElement('div'); e.id = 'rec'; e.innerHTML = '<span>Sua banca zerou.</span><button data-a="recarga">🔄 Recarregar R$ 100,00 fake</button>'; document.body.append(e); } else if (!on && e) e.remove(); }, 400);
 let ultima = '', fila = 0, telaV = '';
 // Atualiza só o que mudou, sem recriar os campos: recriar fechava o teclado do celular a cada letra
 function remendar(a, b) {
@@ -114,9 +114,9 @@ const A = {
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
   bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = false; bacTick(); },
   trregras: () => TR.regras = !TR.regras, trajuda: () => TR.ajuda = !TR.ajuda, trnovo: () => TR.criando = true, trcancela: () => TR.criando = false, trn: v => TR.n = +v, trd: v => TR.d = v, trv: v => TR.valor = v, trcriar: () => seguro(criarMesa), trentra: (v, k) => seguro(() => entrarMesa(v, +k)), trmesa: v => TR.mesa = v, trlobby: () => { TR.mesa = null; TR.saindo = false; }, trsaindo: () => TR.saindo = true, trficar: () => TR.saindo = false, trsai: v => seguro(() => sairMesa(v)), trjoga: (v, k) => seguro(() => jogarCarta(v, k)), trpede: v => seguro(() => pedir(v)), trsim: v => seguro(() => responder(v, true)), trnao: v => seguro(() => responder(v, false)),
-  menu: () => S.menu = !S.menu, ...A_ROL, ...A_AV, ...A_MN, ...A_PN
+  menu: () => S.menu = !S.menu, ...A_ROL, ...A_AV, ...A_MN, ...A_ES, ...A_TG
 };
-const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v, ...C_AV, ...C_MN, ...C_PN};
+const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v, ...C_AV, ...C_MN, ...C_TG };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.k); desenhar(); });
 document.addEventListener('input', e => { const k = e.target.dataset?.i; if (!k) return; if (k.startsWith('f.')) S.form[k.slice(2)] = e.target.value; else campos[k](e.target.value); render(); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; seguro(f === 'criar' ? criarConta : f === 'entrar' ? entrar : f === 'avchat' ? falarAv : trocarSenha); });
@@ -138,7 +138,8 @@ function precisa(aba) {
   if (aba === 'roleta') uma('rol', () => { ouvir(db.collection('rolap').where('ab', '==', true), abertas('rolap')); rodadas('rolrod', 40); });
   if (aba === 'aviao') { uma('aviao', ligarAviao); if (AV.quem !== S.eu) { AV.quem = S.eu; AV.P = [novoPainel(), novoPainel()]; AV.minhas = null; recuperarAv(); } }
   if (aba === 'mines' && MN.quem !== S.eu) { MN.quem = S.eu; MN.rod = 0; MN.plano.clear(); abrirMines(); }
-  if (aba === 'penalti' && PN.quem !== S.eu) ligarPen();
+  if (aba === 'estudio') { uma('estudio', ligarEstudio); uma('estap', ouvirApE); }
+  if (aba === 'tigre' && TG.conta !== S.eu) ligarTigre();
   if (aba === 'truco') uma('truco', () => ouvir(db.collection('mesas').orderBy('em', 'desc').limit(15), mapa('mesas', x => x.js)));
   if (aba === 'meus') uma('meus', () => meuOuvir(db.collection('apostas').where('conta', '==', S.eu).limit(300), s => { S.ap2 = {}; s.docs.forEach(d => S.ap2[d.id] = { ...d.data(), id: d.id }); juntarAp(); }));
   if (aba === 'transf') uma('transf', () => { const T = {}, g = k => s => { T[k] = s.docs.map(d => d.data()); S.transf = Object.values(T).flat(); }; ['de', 'para'].forEach(k => meuOuvir(db.collection('transf').where(k, '==', S.eu).limit(100), g(k))); });
@@ -147,9 +148,13 @@ function precisa(aba) {
 let igualando = false;
 async function igualar() { if (igualando || S.leitura) return; igualando = true; try { for (const c of visiveis()) if (!c.aj) await mexer('contas/' + c.id, x => x.aj || x.adm ? null : { aj: 1, antes: x.saldo, saldo: 100000 }); } catch (e) { console.warn(e); } igualando = false; }
 const juntarAp = () => { S.apostas = { ...S.ap2, ...S.ap1 }; };
+// Os pênaltis saíram do site: devolve a aposta de desafio ou partida que ficou aberta
+async function devolverPenaltis() {
+  const eu1 = S.eu; try { for (const [i, k] of ['jog0', 'jog1'].entries()) for (const d of (await db.collection('salas').where(k, '==', eu1).where('pv', '==', true).get()).docs) { let g = 0; await mexer('salas/' + d.id, x => { g = 0; if (!x.pv || x['dv' + i]) return null; if (x.st === 'pfi') { if (x.pago || x.venc !== i) return null; g = x.valor * 2; return { pago: true, pv: false }; } if (x.st !== 'pab' && x.st !== 'pjo') return null; g = x.valor; return { ['dv' + i]: true, pv: x.st === 'pjo' && !x['dv' + (1 - i)] }; }); if (g) await creditar(eu1, g); } } catch (e) { console.warn(e); }
+}
 // Ao entrar: paga o que ficou aberto de uma visita anterior
 async function entrou() {
-  sinal(true); MN.quem = AV.quem = null; recuperarAv();
+  sinal(true); MN.quem = AV.quem = null; recuperarAv(); recuperarE(); ligarTigre(); devolverPenaltis();
   soMeu.splice(0).forEach(f => f()); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
   for (const nome of ['bacap', 'rolap']) try { const s = await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get(); s.docs.forEach(d => { S[nome][d.id] ||= { ...d.data(), id: d.id }; }); } catch (e) { console.warn(e); }
 }
@@ -160,7 +165,7 @@ async function buscarJogos() {
     const n = Math.floor(Date.now() / 60000), le = async u => { const r = await fetch(u + '?t=' + n, { cache: 'no-store' }); if (!r.ok) throw new Error(u); return r.json(); };
     const x = await le(DADOS).catch(() => le('dados/jogos.json')), o = {};
     for (const L of Object.values(x.ligas)) if (ESP[L.esp]) for (const id in L.jogos || {}) { const j = L.jogos[id]; if (j && j.casa && j.fora && !isNaN(new Date(j.ini))) o[id] = { ...j, id, esp: L.esp, liga: L.liga, ord: L.ord, sl: L.sl, ...(j.status === 'encerrado' || j.status === 'cancelado' ? {} : S.vivo[id]) }; }
-    S.jogos = o; S.meta = { em: x.em }; abrirLink(); abrirConvite(); render(); liquidar(); placaresAoVivo();
+    S.jogos = o; S.meta = { em: x.em }; abrirLink(); render(); liquidar(); placaresAoVivo();
   } catch (e) { console.warn(e); }
 }
 // Placares na hora: o próprio site pergunta à fonte pelos jogos que já começaram, sem depender do robô
