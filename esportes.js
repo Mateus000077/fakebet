@@ -11,17 +11,11 @@ const acima = (l, x) => { let s = 0; for (let k = 0; k <= Math.floor(x); k++) s 
 // Arredonda como as casas: degraus maiores conforme a odd cresce
 const DEGRAU = [21, 23, 26, 29, 34, 41, 51, 67, 81, 101, 126, 151, 201];
 function odd(p, m = .94) { const o = Math.max(1.01, m / Math.max(p, .0001)), q = s => Math.round(Math.round(o / s) * s * 100) / 100; return o < 2 ? q(.01) : o < 3 ? q(.05) : o < 5 ? q(.1) : o < 10 ? q(.25) : o < 12 ? q(.5) : o < 20 ? q(1) : DEGRAU.reduce((a, b) => Math.abs(b - o) < Math.abs(a - o) ? b : a); }
-// Tira a margem da casa e acha as médias de gols que explicam as odds reais (vencedor e total de gols)
-const semMargem = r => { const s = r.reduce((a, o) => a + 1 / o, 0); return r.map(o => 1 / o / s); };
-function chanceMais(T, L) { const f = L % 1; if (f === .5) return acima(T, L); if (!f) return acima(T, L) / (1 - poi(T, L)); return (chanceMais(T, L - .25) + chanceMais(T, L + .25)) / 2; }
-function modelo(j) {
-  const o = j.od, p = semMargem(o.r); if (!o.gl) return lambdas(p); const alvo = semMargem(o.gl.slice(1))[0]; let lo = .3, hi = 8;
-  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; chanceMais(m, o.gl[0]) < alvo ? lo = m : hi = m; } const T = lo; lo = .03; hi = .97;
-  for (let i = 0; i < 25; i++) { const s = (lo + hi) / 2, m = matriz(T * s, T * (1 - s)); soma(m, (a, b) => a > b) - soma(m, (a, b) => a < b) < p[0] - p[2] ? lo = s : hi = s; } return [T * lo, T * (1 - lo)];
-}
 const cacheOdds = {};
-function matriz(a, b) { const m = []; for (let i = 0; i < 9; i++) { m[i] = []; for (let j = 0; j < 9; j++) m[i][j] = poi(a, i) * poi(b, j); } return m; }
-const soma = (m, f) => { let s = 0; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if (f(i, j)) s += m[i][j]; return s; };
+const NG = 11;
+// Chance de cada placar. O ajuste nos placares baixos (Dixon-Coles) corrige empates, que a conta simples subestima
+function matriz(a, b, ro = -.07) { const m = []; let s = 0; for (let i = 0; i < NG; i++) { m[i] = []; for (let j = 0; j < NG; j++) { const x = i + j < 3 && i < 2 && j < 2 ? i ? j ? 1 - ro : 1 + b * ro : j ? 1 + a * ro : 1 - a * b * ro : 1; s += m[i][j] = poi(a, i) * poi(b, j) * x; } } for (const l of m) for (let j = 0; j < NG; j++) l[j] /= s; return m; }
+const soma = (m, f) => { let s = 0; for (let i = 0; i < NG; i++) for (let j = 0; j < NG; j++) if (f(i, j)) s += m[i][j]; return s; };
 function lambdas([h, , a]) {
   let best = [1.4, 1.1], e = 9; const tenta = (x, y) => { const m = matriz(x, y), d = (soma(m, (i, j) => i > j) - h) ** 2 + (soma(m, (i, j) => i < j) - a) ** 2 + .0004 * (x + y - 2.7) ** 2; if (d < e) { e = d; best = [x, y]; } };
   for (let x = .3; x < 4; x += .3) for (let y = .3; y < 4; y += .3) tenta(x, y);
@@ -30,27 +24,26 @@ function lambdas([h, , a]) {
 }
 const v1 = n => String(n).replace('.', ',');
 function mercados(j) {
-  const od = j.esp === 'futebol' && j.od; if (j.esp === 'futebol' && !od) return [];
-  const chave = j.id + JSON.stringify(od || j.p || ''); if (cacheOdds[chave]) return cacheOdds[chave];
-  const C = j.casa, F = j.fora, M = [], fixo = {}; if (od) { [fixo.r1, fixo.rx, fixo.r2] = od.r; if (od.dc) [fixo.d1x, fixo.d12, fixo.dx2] = od.dc; if (od.gl && od.gl[0] % 1 === .5) [, fixo['go' + od.gl[0]], fixo['gu' + od.gl[0]]] = od.gl; }
-  const add = (nome, cols, ops, mg) => M.push({ nome, cols, real: ops.some(o => fixo[o[0]]), ops: ops.map(([k, n, p]) => ({ k, n, o: fixo[k] || odd(p, mg) })) });
+  if (j.esp === 'futebol' && !j.m && !j.p) return [];
+  const chave = j.id + JSON.stringify(j.m || j.p || ''); if (cacheOdds[chave]) return cacheOdds[chave];
+  const C = j.casa, F = j.fora, M = [], add = (nome, cols, ops, mg) => M.push({ nome, cols, ops: ops.map(([k, n, p]) => ({ k, n, o: odd(p, mg) })) });
   let p = Array.isArray(j.p) && j.p.length >= 2 ? j.p.map(Number) : j.esp === 'futebol' ? [42, 27, 31] : [50, 50];
   const t = p.reduce((a, b) => a + b, 0) || 1; p = p.map(x => x / t);
   if (j.esp === 'futebol') {
-    const [a, b] = modelo(j), m = matriz(a, b), s = f => soma(m, f), [h, x, f] = semMargem(od.r), z = m[0][0];
-    const ou = (pre, l, xs) => xs.flatMap(n => { const o = acima(l, n); return [[pre + 'o' + n, 'Mais de ' + v1(n), o], [pre + 'u' + n, 'Menos de ' + v1(n), 1 - o]]; });
+    const [a, b] = j.m?.g || lambdas(p), m = matriz(a, b), s = f => soma(m, f), h = s((i, k) => i > k), x = s((i, k) => i === k), f = s((i, k) => i < k), z = m[0][0];
+    const tg = n => s((i, k) => i + k > n), ou = (pre, l, xs) => xs.flatMap(n => { const o = acima(l, n); return [[pre + 'o' + n, 'Mais de ' + v1(n), o], [pre + 'u' + n, 'Menos de ' + v1(n), 1 - o]]; });
     add('Resultado final', 3, [['r1', '1 · ' + C, h], ['rx', 'X · Empate', x], ['r2', '2 · ' + F, f]]);
     add('Dupla chance', 3, [['d1x', `1X · ${C} ou empate`, h + x], ['d12', '12 · Sem empate', h + f], ['dx2', `X2 · Empate ou ${F}`, x + f]]);
     add('Empate anula aposta', 2, [['n1', C, h / (h + f)], ['n2', F, f / (h + f)]]);
     add('Handicap (vantagem de gols)', 2, [['h1-', C + ' −1,5', s((i, k) => i - k > 1)], ['h2+', F + ' +1,5', s((i, k) => i - k < 2)], ['h1+', C + ' +1,5', s((i, k) => k - i < 2)], ['h2-', F + ' −1,5', s((i, k) => k - i > 1)]]);
-    add('Total de gols', 4, ou('g', a + b, [.5, 1.5, 2.5, 3.5, 4.5]));
-    const am = (1 - Math.exp(-a)) * (1 - Math.exp(-b)); add('Ambas as equipes marcam', 2, [['as', 'Sim', am], ['an', 'Não', 1 - am]]);
+    add('Total de gols', 4, [.5, 1.5, 2.5, 3.5, 4.5].flatMap(n => [['go' + n, 'Mais de ' + v1(n), tg(n)], ['gu' + n, 'Menos de ' + v1(n), 1 - tg(n)]]));
+    const am = s((i, k) => i > 0 && k > 0); add('Ambas as equipes marcam', 2, [['as', 'Sim', am], ['an', 'Não', 1 - am]]);
     add('Gols do ' + C, 4, ou('c', a, [.5, 1.5])); add('Gols do ' + F, 4, ou('f', b, [.5, 1.5]));
     add('Time marca gol', 2, [['mcs', C + ' marca · Sim', 1 - Math.exp(-a)], ['mcn', C + ' marca · Não', Math.exp(-a)], ['mfs', F + ' marca · Sim', 1 - Math.exp(-b)], ['mfn', F + ' marca · Não', Math.exp(-b)]]);
     add('Primeiro a marcar', 3, [['pc', C, (1 - z) * a / (a + b)], ['pn', 'Nenhum gol', z], ['pf', F, (1 - z) * b / (a + b)]]);
-    const ec = 5 * Math.pow(a / ((a + b) / 2), .45), ef = 5 * Math.pow(b / ((a + b) / 2), .45);
-    add('Total de escanteios', 4, ou('e', ec + ef, [7.5, 8.5, 9.5, 10.5])); add('Escanteios do ' + C, 4, ou('ec', ec, [3.5, 4.5, 5.5])); add('Escanteios do ' + F, 4, ou('ef', ef, [3.5, 4.5, 5.5]));
-    add('Total de cartões', 4, ou('k', 4.5, [3.5, 4.5, 5.5]));
+    const [ec, ef] = j.m?.e || [5.3, 4.7], perto = (v, n) => { const c = Math.round(v) - .5; return [...Array(n).keys()].map(i => c + i - Math.floor((n - 1) / 2)).filter(x => x > 0); };
+    add('Total de escanteios', 4, ou('e', ec + ef, perto(ec + ef, 4))); add('Escanteios do ' + C, 4, ou('ec', ec, perto(ec, 3))); add('Escanteios do ' + F, 4, ou('ef', ef, perto(ef, 3)));
+    add('Total de cartões', 4, ou('k', j.m?.k || 4.3, perto(j.m?.k || 4.3, 3)));
     add('Placar exato', 5, ['0-0', '1-0', '0-1', '1-1', '2-0', '0-2', '2-1', '1-2', '2-2', '3-0', '0-3', '3-1', '1-3', '3-2', '2-3'].map(q => { const [i, k] = q.split('-'); return ['x' + q, q.replace('-', ' × '), m[i][k]]; }), .82);
   } else {
     const h = p[0], alvo = j.alvo || (j.esp === 'mesa' ? 3 : 2); let lo = .02, hi = .98;
@@ -102,7 +95,7 @@ function resolver(j, k) {
   if (k[0] === 'k') return ou(t.cartoes, 'k'); if (k[0] === 'l') return ou(t.laterais, 'l');
   return 'v';
 }
-const abertoAposta = j => j && j.status === 'agendado' && !j.adiado && (j.esp !== 'futebol' || j.od) && new Date(j.ini) > Date.now();
+const abertoAposta = j => j && j.status === 'agendado' && !j.adiado && (j.esp !== 'futebol' || j.m || j.p) && new Date(j.ini) > Date.now();
 const estado = j => j.status === 'encerrado' || j.status === 'cancelado' ? 'encerrados' : j.status === 'ao_vivo' || (new Date(j.ini) <= Date.now() && !j.semHora) ? 'vivo' : 'agendados';
 
 function togSel(jid, k) {
@@ -160,15 +153,15 @@ addEventListener('hashchange', () => { lerLink(); abrirLink(); render(); }); ler
 // Telas
 const sigla = n => { const p = n.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(x => x.length > 2 || /^[A-Z]{2}$/.test(x)); return ((p[0] || n)[0] + (p[1] ? p[1][0] : '')).toUpperCase(); };
 function cardJogo(j) {
-  const open0 = S.abertos[j.id], M = open0 || j.esp !== 'futebol' ? mercados(j) : j.od ? [{ cols: 3, ops: [['r1', '1 · ' + j.casa], ['rx', 'X · Empate'], ['r2', '2 · ' + j.fora]].map(([k, n], i) => ({ k, n, o: j.od.r[i] })) }] : [], ab = abertoAposta(j), sel = S.bilhete.find(s => s.j === j.id), open = S.abertos[j.id], es = estado(j);
+  const M = mercados(j), ab = abertoAposta(j), sel = S.bilhete.find(s => s.j === j.id), open = S.abertos[j.id], es = estado(j);
   const op = o => `<button class="odd ${sel && sel.k === o.k ? 'on' : ''}" ${ab ? '' : 'disabled'} data-a="sel" data-v="${esc(j.id)}" data-k="${esc(o.k)}"><b>${esc(o.n)}</b><i>${num2(o.o)}</i></button>`;
   const grade = m => `<div class="odds c${m.cols}">${m.ops.map(op).join('')}</div>`, pl = es !== 'agendados' && Number.isFinite(j.gc);
   const sets = j.stats?.sets && Array.isArray(j.stats.sets) ? `<div class="mono sets">${j.stats.sets.map(s => esc((s.a ?? s[0]) + '-' + (s.b ?? s[1]))).join('  ')}</div>` : '';
   const qd = j.semHora ? dataHora(j.ini, { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '') + ' · horário a definir' : dataHora(j.ini, { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '') + ' · ' + dataHora(j.ini, { hour: '2-digit', minute: '2-digit' });
-  return `<article class="jogo"><div class="mono quando">${qd}${es === 'vivo' ? `<span class="tag vivo">● AO VIVO ${esc(j.min || '')}</span>` : es === 'encerrados' ? `<span class="tag">${j.status === 'cancelado' ? 'CANCELADO' : 'ENCERRADO'}</span>` : j.adiado ? '<span class="tag">ADIADO</span>' : ''}${es === 'agendados' && M.length ? `<span class="casa">${j.od ? `Odds <b>${esc(j.od.casa)}</b>` : 'Odds estimadas'}</span>` : ''}</div>
+  return `<article class="jogo"><div class="mono quando">${qd}${es === 'vivo' ? `<span class="tag vivo">● AO VIVO ${esc(j.min || '')}</span>` : es === 'encerrados' ? `<span class="tag">${j.status === 'cancelado' ? 'CANCELADO' : 'ENCERRADO'}</span>` : j.adiado ? '<span class="tag">ADIADO</span>' : ''}</div>
   ${[[j.casa, j.gc], [j.fora, j.gf]].map(([n, g]) => `<div class="time"><span class="esc">${esc(sigla(n))}</span><b>${esc(n)}</b>${pl ? `<i class="gol">${esc(g)}</i>` : ''}</div>`).join('')}${sets}
-  ${!M.length ? es === 'agendados' ? '<p class="semod">🔒 A casa ainda não abriu as odds deste jogo. Elas aparecem aqui sozinhas.</p>' : '' : `${grade(M[0])}<button class="link" data-a="abrir" data-v="${esc(j.id)}">${open ? 'Fechar mercados' + IC.cima : 'Todos os mercados' + IC.baixo}</button>
-  ${open ? `<div class="mercs">${M.slice(1).map(m => `<h4>${esc(m.nome)}${m.real && j.od ? ' · ' + esc(j.od.casa) : ''}</h4>${grade(m)}`).join('')}<p class="mini">${j.od ? `Vencedor${j.od.dc ? ', dupla chance' : ''}${j.od.gl && j.od.gl[0] % 1 === .5 ? ' e mais/menos ' + v1(j.od.gl[0]) + ' gols' : ''} são as odds reais da ${esc(j.od.casa)}. Os outros mercados são calculados a partir delas.` : 'Odds estimadas: ainda não temos uma casa de apostas como fonte para este esporte.'} Vale o placar do tempo normal. Se a estatística de um mercado não vier no resultado, a seleção é anulada (odd 1,00).</p></div>` : ''}`}</article>`;
+  ${!M.length ? es === 'agendados' ? '<p class="semod">🔒 Odds deste jogo em cálculo. Elas aparecem aqui sozinhas.</p>' : '' : `${grade(M[0])}<button class="link" data-a="abrir" data-v="${esc(j.id)}">${open ? 'Fechar mercados' + IC.cima : 'Todos os mercados' + IC.baixo}</button>
+  ${open ? `<div class="mercs">${M.slice(1).map(m => `<h4>${esc(m.nome)}</h4>${grade(m)}`).join('')}<p class="mini">${j.m ? `Gols esperados no cálculo: ${esc(j.casa)} ${num2(j.m.g[0])} × ${num2(j.m.g[1])} ${esc(j.fora)}.` : ''} Vale o placar do tempo normal. Se a estatística de um mercado não vier no resultado, a seleção é anulada (odd 1,00).</p></div>` : ''}`}</article>`;
 }
 function telaEsporte(e) {
   const E = ESP[e], todos = Object.values(S.jogos).filter(j => j.esp === e), q = slug(S.busca), ligas = [...new Set([...todos].sort((a, b) => (a.ord ?? 50) - (b.ord ?? 50)).map(j => j.liga))];
@@ -178,11 +171,11 @@ function telaEsporte(e) {
   const prim = l => Math.min(...g[l].map(j => +new Date(j.ini))), ord = Object.keys(g).sort((a, b) => prim(a) - prim(b));
   return `<div class="duas"><section><div class="cab"><h2>${E.e} ${E.t}</h2><span class="mono fraco">Última atualização: ${S.meta ? quando(S.meta.em) + ' (Brasília)' : '—'}</span></div>
   <label class="campo busca">${IC.busca}<input id="busca" data-i="busca" value="${esc(S.busca)}" placeholder="${E.b}" aria-label="${E.b}" autocomplete="off"></label>
-  <div class="chips">${[['todos', 'Todos'], ['vivo', 'Ao vivo'], ['agendados', 'Agendados'], ['encerrados', 'Encerrados'], ...(e === 'futebol' ? [['breve', 'Sem odds ainda']] : [])].map(([k, n]) => `<button class="chip ${S.filtro === k ? 'br' : ''}" data-a="filtro" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="chips">${[['todos', 'Todos'], ['vivo', 'Ao vivo'], ['agendados', 'Agendados'], ['encerrados', 'Encerrados'], ...(todos.some(j => !abertoAposta(j) && estado(j) === 'agendados') ? [['breve', 'Em breve']] : [])].map(([k, n]) => `<button class="chip ${S.filtro === k ? 'br' : ''}" data-a="filtro" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="chips"><button class="chip ${S.liga ? '' : 'vd'}" data-a="liga" data-v="">Todas</button>${ligas.map(l => `<button class="chip ${S.liga === l ? 'vd' : ''}" data-a="liga" data-v="${esc(l)}">${esc(l)}</button>`).join('')}</div>
   ${ord.map(l => `<div class="liga"><b>${esc(l)}</b><span class="mono">${g[l].length}</span></div>${g[l].map(cardJogo).join('')}`).join('') || `<div class="vazio"><span class="gde">${E.e}</span><b>${todos.length ? 'Nenhum jogo com esse filtro.' : `Nenhum jogo de ${E.v} catalogado ainda.`}</b><p>${todos.length ? 'Troque o filtro ou apague a busca.' : 'Os jogos principais entram aqui na atualização de hora em hora. É só voltar daqui a pouco! ⏰'}</p></div>`}
   ${total > L.length ? `<button class="chip vdt maisj" data-a="maisj">Mostrar mais jogos (${total - L.length})</button>` : ''}
-  <div class="rodape"><p>Torneios e campeonatos principais de ${E.v}, agrupados por torneio e dia. Jogos, placares e odds se atualizam sozinhos algumas vezes por hora.</p><p>${e === 'futebol' ? 'Odds reais da Bet365 ou da DraftKings, só para referência: aqui o dinheiro é de mentira.' : 'Odds estimadas por simulação.'} Jogo encerrado sem a estatística de um mercado anula aquela seleção (odd 1,00).</p></div></section>
+  <div class="rodape"><p>Torneios e campeonatos principais de ${E.v}, agrupados por torneio e dia. Jogos, placares e odds se atualizam sozinhos algumas vezes por hora.</p><p>${e === 'futebol' ? 'Odds do cálculo do FakeBet: ataque e defesa de cada time no último ano, mando de campo, nível da liga, escanteios e cartões.' : e === 'tenis' ? 'Odds do cálculo do FakeBet: pontuação de cada jogador pelos resultados do último ano.' : 'Odds estimadas.'} Jogo encerrado sem a estatística de um mercado anula aquela seleção (odd 1,00).</p></div></section>
   <aside>${painelBilhete()}</aside></div>`;
 }
 function painelBilhete() {
