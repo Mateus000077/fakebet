@@ -55,12 +55,20 @@ function telaConfig() {
   return `<div class="col5"><h2>${IC.config} Configurações</h2><p class="sub">Conta de ${esc(c.nome)}, criada em ${dataHora(c.criada, { day: '2-digit', month: '2-digit', year: 'numeric' })}.</p><form class="painel" data-f="senha"><h3>${IC.cadeado} Trocar a senha</h3>${k('atual', 'Senha atual')}${k('nova', 'Senha nova')}${k('nova2', 'Repita a senha nova')}<button class="btn" ${S.ocupado ? 'disabled' : ''}>Trocar senha</button><p class="mini c">Não use uma senha que você usa em outro lugar.</p></form></div>`;
 }
 const recarga = () => eu().saldo < 500 ? `<p class="aviso rec">Sua banca está quase zerada. <button class="chip vdt" data-a="recarga">🔄 Recarregar R$ 100,00 fake</button></p>` : '';
+// Quem está com o site aberto: cada um dá um sinal na própria conta a cada 3 minutos, só com a tela visível
+const SINAL = 180000;
+const online = () => visiveis().filter(c => c.id === S.eu || Date.now() - (c.visto || 0) < SINAL + 75000).sort((a, b) => (b.id === S.eu) - (a.id === S.eu) || a.nome.localeCompare(b.nome));
+let ultSinal = 0;
+function sinal(forca) { if (!S.eu || !db || eu()?.adm || document.hidden || !forca && Date.now() - ultSinal < SINAL) return; ultSinal = Date.now(); db.doc('contas/' + S.eu).update({ visto: ultSinal }).catch(e => console.warn(e)); }
+function sumir(id = S.eu) { if (!id || !db || S.contas[id]?.adm || !ultSinal) return; ultSinal = 0; db.doc('contas/' + id).update({ visto: 0 }).catch(() => { }); }
+setInterval(() => sinal(), 20000); document.addEventListener('visibilitychange', () => sinal()); addEventListener('pagehide', () => sumir());
+function quemOnline() { const L = online(); return `<section class="onl" aria-label="Jogadores online"><b><i></i>${L.length} online</b><div data-keep="onl">${L.map(c => `<span style="--c:${c.cor}">${av(c, 'p')}${esc(c.nome)}${c.id === S.eu ? ' <em>você</em>' : ''}</span>`).join('')}</div>${L.length === 1 && L[0].id === S.eu ? '<small>Só você por enquanto.</small>' : ''}</section>`; }
 function telaApp() {
   const atual = ABAS.find(x => x[0] === S.aba) || ['config', '⚙️', 'Configurações'], c = eu(), pos = ranking().findIndex(x => x.id === c.id) + 1, T = { ranking: telaRanking, transf: telaTransf, meus: telaMeus, truco: telaTruco, config: telaConfig, bilhete: () => `<div class="col5">${painelBilhete()}</div>` };
   if (S.aba === 'truco' && TR.mesa) { const m = S.mesas[TR.mesa]; if (m && m.st !== 'cancelada' && m.js.some(j => j.id === S.eu)) return mesaTruco(m); }
   return `<header class="topo"><div class="l1"><div class="lm">${btMenu}${marca}</div><div class="dirt"><div class="saldo">${IC.carteira}<span><small>SALDO FAKE</small><b class="mono">${real(c.saldo)}</b></span></div><div class="uz">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${c.adm ? 'conta oculta' : pos + '° no ranking'}</small></span><button data-a="sair">${IC.troca} Sair</button></div><button class="red2" data-a="atualizar" aria-label="Atualizar" title="Atualizar">${IC.att}</button><button class="red2 ${S.aba === 'config' ? 'on' : ''}" data-a="aba" data-v="config" aria-label="Configurações" title="Configurações">${IC.config}</button></div></div>
   <p class="onde"><span>${atual[1]}</span> ${atual[2]}${S.bilhete.length && S.aba !== 'bilhete' ? `<button class="chip vdt" data-a="aba" data-v="bilhete">🎟️ Bilhete <b>${S.bilhete.length}</b></button>` : ''}</p></header>
-  <main>${avisoFake}${S.leitura ? '<p class="aviso ruim">Você está só olhando.</p>' : ''}${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${recarga()}${(T[S.aba] || (() => telaEsporte(S.aba)))()}</main>`;
+  <main>${avisoFake}${S.leitura ? '<p class="aviso ruim">Você está só olhando.</p>' : ''}${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${recarga()}${S.aba === 'futebol' ? quemOnline() : ''}${(T[S.aba] || (() => telaEsporte(S.aba)))()}</main>`;
 }
 let ultima = '', fila = 0;
 function render() { if (!fila) fila = requestAnimationFrame(desenhar); }
@@ -79,7 +87,7 @@ function desenhar() {
 function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = false; render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
 const A = {
   aba: irAba, auth: v => { S.auth = v; S.form.senha = S.form.senha2 = ''; S.avisos = []; }, avatar: v => S.form.avatar = v, cor: v => S.form.cor = v, nome: v => { S.form.nome = v; S.form.senha = ''; setTimeout(() => $('#senha')?.focus(), 60); },
-  sair: () => { S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; scrollTo(0, 0); },
+  sair: () => { sumir(); S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; scrollTo(0, 0); },
   atualizar: async () => { await buscarJogos(); await liquidar(); avisar(S.meta ? `Tudo sincronizado. O catálogo de jogos é de ${quando(S.meta.em)} e muda de hora em hora.` : 'Tudo sincronizado.'); },
   recarga: () => seguro(async () => { await mexer('contas/' + S.eu, c => c.saldo < 500 ? { saldo: c.saldo + 10000, recargas: c.recargas + 1 } : null); avisar('Banca recarregada com R$ 100,00 fake!'); }),
   filtro: v => S.filtro = v, liga: v => S.liga = v, abrir: v => S.abertos[v] = !S.abertos[v], sel: togSel, limparBil: () => S.bilhete = [], valor: v => S.valor = v, apostar: () => seguro(apostar),
@@ -115,6 +123,7 @@ function precisa(aba) {
 const juntarAp = () => { S.apostas = { ...S.ap2, ...S.ap1 }; };
 // Ao entrar: paga o que ficou aberto de uma visita anterior
 async function entrou() {
+  sinal(true);
   soMeu.splice(0).forEach(f => f()); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
   for (const nome of ['bacap', 'rolap']) try { const s = await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get(); s.docs.forEach(d => { S[nome][d.id] ||= { ...d.data(), id: d.id }; }); } catch (e) { console.warn(e); }
 }
