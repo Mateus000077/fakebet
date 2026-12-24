@@ -150,6 +150,12 @@ def main():
             for i, j in L['jogos'].items():
                 if j['status'] != 'agendado' or j.get('es') or i not in M['jogos']: M['jogos'][i] = j if M['jogos'].get(i, {}).get('status') != 'encerrado' else M['jogos'][i]
     log = []; futebol(d, log); tenis(d, log)
+    for L in d['ligas'].values():  # o mesmo jogo com nome diferente: some da lista, mas segue o resultado para pagar apostas antigas
+        if L['esp'] != 'futebol': continue
+        for i, j in L['jogos'].items():
+            if j.get('es') and not j.get('dup'): continue
+            o = next((k for k in L['jogos'].values() if k is not j and k.get('es') and not k.get('dup') and abs(quando(k['ini']) - quando(j['ini'])) < D.timedelta(hours=3) and (parecido(k['casa'], j['casa']) or parecido(k['fora'], j['fora']))), None)
+            if o: n = {k: v for k, v in o.items() if k not in ('casa', 'fora', 'es')}; c, f = j['casa'], j['fora']; j.clear(); j.update(n, casa=c, fora=f, dup=1)
     try: chances(d, json.load(open(sys.argv[3])), log)
     except Exception as er: log.append(f'chances: {er!r}'); raise
     for L in d['ligas'].values(): L['jogos'] = {i: j for i, j in L['jogos'].items() if not (j['status'] in ('encerrado', 'cancelado') and AGORA - quando(j['ini']) > D.timedelta(days=30))}
