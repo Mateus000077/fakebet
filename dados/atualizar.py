@@ -138,6 +138,13 @@ def tenis(d, log):
                 except Exception as er: log.append(f'tenis: {er!r}')
     log.append(f'tenis encerrados agora: {n}')
 
+def sonda(log):
+    b = SITE + 'soccer/eng.1/scoreboard?'
+    for q in ['dates=20261226', 'dates=20261226&lang=pt&region=br', 'dates=20261226-20261228', 'dates=20261226-20270120', 'dates=20261221-20261231&limit=400', 'dates=202612', 'dates=202701&limit=100', '', 'dates=20261221-20270123&limit=100']:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(b + q, headers={'User-Agent': 'Mozilla/5.0'}), timeout=25) as r: x = json.load(r); e = x.get('events', []); log.append(f"{q}: {len(e)} {[c['team']['displayName'] for c in e[0]['competitions'][0]['competitors']] if e else ''} {[o.get('provider') and o['provider']['name'] for o in (e[0]['competitions'][0].get('odds') or []) if o] if e else ''}")
+        except urllib.error.HTTPError as er: log.append(f'{q}: {er.code} {er.read()[:120]}')
+        except Exception as er: log.append(f'{q}: {er!r}')
 def main():
     base = json.load(open(AQUI / 'jogos.json')); ant = {}
     try: ant = json.load(open(sys.argv[1]))
@@ -152,7 +159,7 @@ def main():
             M = d['ligas'].setdefault(lid, L)
             for i, j in L['jogos'].items():
                 if j['status'] in ('encerrado', 'cancelado') or i not in M['jogos']: M['jogos'][i] = j if M['jogos'].get(i, {}).get('status') != 'encerrado' else M['jogos'][i]
-    log = []; futebol(d, log); tenis(d, log)
+    log = []; sonda(log); futebol(d, log); tenis(d, log)
     for L in d['ligas'].values(): L['jogos'] = {i: j for i, j in L['jogos'].items() if not (j['status'] in ('encerrado', 'cancelado') and AGORA - quando(j['ini']) > D.timedelta(days=30))}
     d['ligas'] = {k: L for k, L in d['ligas'].items() if L['jogos']}; d['log'] = log
     if sum(len(L['jogos']) for L in d['ligas'].values()) < 5: sys.exit('poucos jogos')
