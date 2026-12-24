@@ -23,7 +23,7 @@ function telaLogin() {
   return `<header class="topo solto">${marca}<button class="red2" data-a="atualizar" aria-label="Atualizar">${IC.att}</button></header><main class="login"><section class="cartao"><div class="seg"><button class="${cr ? 'on' : ''}" data-a="auth" data-v="criar">${IC.mais} Criar conta</button><button class="${cr ? '' : 'on'}" data-a="auth" data-v="entrar">${IC.entrar} Entrar</button></div>
   <div class="vagas"><div><b class="mono">Contas: ${S.pronto ? n : '…'}/50</b><small>${S.pronto ? `${50 - n} vagas restantes` : 'Contando as contas...'}</small></div><span><i style="width:${n * 2}%"></i></span></div>
   ${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${S.erro ? `<p class="aviso ruim">${esc(S.erro)}</p>` : ''}
-  <h1>${cr ? 'Criar <i>conta</i>' : 'Entrar na <i>conta</i>'}</h1><p class="sub">${cr ? 'Escolha um nome novo de jogador e uma senha: a conta nasce com banca fake de R$ 100,00, salva no banco de dados. São no máximo 50 contas.' : 'Digite o nome da sua conta e a senha para carregar sua banca e seus bilhetes.'}</p>
+  ${S.pend ? `<p class="veio">🎟️ ${S.pend.de ? esc(S.pend.de) + ' mandou um bilhete' : 'Você recebeu um bilhete'} com ${plural(S.pend.s.length, 'seleção').replace('seleçãos', 'seleções')}. Entre na sua conta para ver e apostar.</p>` : ''}<h1>${cr ? 'Criar <i>conta</i>' : 'Entrar na <i>conta</i>'}</h1><p class="sub">${cr ? 'Escolha um nome novo de jogador e uma senha: a conta nasce com banca fake de R$ 100,00, salva no banco de dados. São no máximo 50 contas.' : 'Digite o nome da sua conta e a senha para carregar sua banca e seus bilhetes.'}</p>
   <form data-f="${cr ? 'criar' : 'entrar'}"><label class="rot" for="nome">Nome do jogador</label><label class="campo">${IC.pessoa}<input id="nome" data-i="f.nome" maxlength="20" value="${esc(f.nome || '')}" placeholder="Ex.: Zé da Odd" autocomplete="off"></label>
   ${cr ? `<div class="par">${`<div>${senha('senha', 'Crie sua senha', 'Mínimo 3 caracteres')}</div><div>${senha('senha2', 'Repita a senha', 'Igual à de cima')}</div>`}</div>` : senha('senha', 'Senha', 'Sua senha')}
   <button class="btn" ${S.pronto && !S.ocupado ? '' : 'disabled'}>${!S.pronto ? 'Carregando...' : S.ocupado ? 'Só um instante...' : cr ? 'Criar conta' : 'Entrar'}</button></form>
@@ -34,7 +34,7 @@ function telaLogin() {
 }
 function telaRanking() {
   const R = ranking(), P = [R[1], R[0], R[2]];
-  return `<div class="col7"><div class="cab"><h2>${IC.medalha} Ranking de saldo</h2><button class="chip vdt" data-a="atualizar">${IC.att} Atualizar agora</button></div><p class="mono fraco">Todos os jogadores, do maior saldo para o menor. Jogos atualizados pela última vez em ${S.meta ? quando(S.meta.em) : '—'} (Brasília) — a atualização é de hora em hora e liquida os bilhetes, mexendo nos saldos.</p>
+  return `<div class="col7"><div class="cab"><h2>${IC.medalha} Ranking de saldo</h2><button class="chip vdt" data-a="atualizar">${IC.att} Atualizar agora</button></div><p class="mono fraco">Todos os jogadores, do maior saldo para o menor. Jogos atualizados pela última vez em ${S.meta ? quando(S.meta.em) : '—'} (Brasília) — os resultados chegam sozinhos e liquidam os bilhetes, mexendo nos saldos.</p>
   <div class="podio">${P.map((c, i) => c ? `<div class="pd${[2, 1, 3][i]}">${i === 1 ? IC.coroa : ''}<b class="mono">${[2, 1, 3][i]}°</b>${av(c, i === 1 ? 'g' : 'm')}<strong>${esc(c.nome)}</strong><i class="mono">${real(c.saldo).length > 13 ? realC(c.saldo) : real(c.saldo)}</i><small class="mono">${c.recargas ? '🔄 ' + plural(c.recargas, 'recarga') : ''}</small></div>` : '').join('')}</div><div class="rk">${R.map(linhaRank).join('')}</div><p class="mini">Saldo, lucro/prejuízo e bilhetes ganhos/perdidos vêm dos registros salvos no banco de dados. Todo mundo começa com R$ 100,00 fake.</p></div>`;
 }
 const FT = [[100, '100', '#64748b'], [1000, '1k', '#2563eb'], [10000, '10k', '#059669'], [100000, '100k', '#7c3aed'], [500000, '500k', '#e11d48'], [1000000, '1M', '#ca8a04'], [5000000, '5M', '#0e7490'], [10000000, '10M', '#18181b']];
@@ -75,12 +75,12 @@ function telaApp() {
   if (S.aba === 'truco' && TR.mesa) { const m = S.mesas[TR.mesa]; if (m && m.st !== 'cancelada' && m.js.some(j => j.id === S.eu)) return mesaTruco(m); }
   return `<header class="topo"><div class="l1"><div class="lm">${btMenu}${marca}</div><div class="dirt"><div class="saldo">${IC.carteira}<div><small>SALDO FAKE<i> · ${esc(c.nome)} · ${c.adm ? 'conta oculta' : pos + '° lugar'}</i></small>${cabe(real(c.saldo), 18)}</div></div><div class="uz">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${c.adm ? 'conta oculta' : pos + '° no ranking'}</small></span><button data-a="sair">${IC.troca} Sair</button></div><button class="red2" data-a="atualizar" aria-label="Atualizar" title="Atualizar">${IC.att}</button><button class="red2 ${S.aba === 'config' ? 'on' : ''}" data-a="aba" data-v="config" aria-label="Configurações" title="Configurações">${IC.config}</button></div></div>
   <p class="onde">${S.aba === 'futebol' ? '' : btVolta}<span>${atual[1]}</span> ${atual[2]}${S.bilhete.length && S.aba !== 'bilhete' ? `<button class="chip vdt" data-a="aba" data-v="bilhete">🎟️ Bilhete <b>${S.bilhete.length}</b></button>` : ''}</p></header>
-  <main>${avisoFake}${S.leitura ? '<p class="aviso ruim">Você está só olhando.</p>' : ''}${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${recarga()}${S.aba === 'futebol' ? quemOnline() : ''}${(T[S.aba] || (() => telaEsporte(S.aba)))()}</main>`;
+  <main>${avisoFake}${S.leitura ? '<p class="aviso ruim">Você está só olhando.</p>' : ''}${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${recarga()}${S.link ? `<div class="modal"><div class="painel"><h3>Link do bilhete<button class="limpar" data-a="fechalnk" aria-label="Fechar">${IC.x}</button></h3><p>Copie e mande para quem quiser:</p><input class="lnk" readonly value="${esc(S.link)}"></div></div>` : ''}${S.aba === 'futebol' ? quemOnline() : ''}${(T[S.aba] || (() => telaEsporte(S.aba)))()}</main>`;
 }
 // Telas de jogo: montadas uma vez e atualizadas por dentro
 const FIXAS = { bacbo: [telaBac, bacTick, 'tbac'], roleta: [telaRol, rolTick, 'trol'], aviao: [telaAv, avTick, 'tavi'], mines: [telaMn, mnTick, 'tmni'] };
 // Botão de recarga também dentro dos jogos de tela cheia
-setInterval(() => { let e = $('#rec'); const on = !!(S.eu && eu() && FIXAS[S.aba] && saldoVivo() < 500 && !VO.n && S.aba && !(S.aba === 'bacbo' && temAp(BB.tot))); if (on && !e) { e = document.createElement('div'); e.id = 'rec'; e.innerHTML = '<span>Sua banca zerou.</span><button data-a="recarga">🔄 Recarregar R$ 100,00 fake</button>'; document.body.append(e); } else if (!on && e) e.remove(); }, 400);
+setInterval(() => { let e = $('#rec'); const on = !!(S.eu && eu() && FIXAS[S.aba] && saldoVivo() < 500 && !VO.n && S.aba && !(S.aba === 'bacbo' && (totAp(BB.pend) || totAp(S.bacap[rodadaAgora() + '_' + S.eu])))); if (on && !e) { e = document.createElement('div'); e.id = 'rec'; e.innerHTML = '<span>Sua banca zerou.</span><button data-a="recarga">🔄 Recarregar R$ 100,00 fake</button>'; document.body.append(e); } else if (!on && e) e.remove(); }, 400);
 let ultima = '', fila = 0, telaV = '';
 // Atualiza só o que mudou, sem recriar os campos: recriar fechava o teclado do celular a cada letra
 function remendar(a, b) {
@@ -104,15 +104,15 @@ function desenhar() {
   if (fixa && !bac) fixa[1]();
   if (bac) { bacTick(); const f = $('#fichas'); if (f && !f._ok) { f._ok = 1; const b = f.querySelector('.on'); if (b) f.scrollLeft = b.offsetLeft - f.clientWidth / 2; } }
 }
-function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = BB.regras = false; render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
+function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.max = 40; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = false; render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
 const A = {
   aba: irAba, auth: v => { S.auth = v; S.form.senha = S.form.senha2 = ''; S.avisos = []; }, avatar: v => S.form.avatar = v, cor: v => S.form.cor = v, nome: v => { S.form.nome = v; S.form.senha = ''; setTimeout(() => $('#senha')?.focus(), 60); },
   sair: () => { sumir(); S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; scrollTo(0, 0); },
-  atualizar: async () => { await buscarJogos(); await liquidar(); avisar(S.meta ? `Tudo sincronizado. O catálogo de jogos é de ${quando(S.meta.em)} e muda de hora em hora.` : 'Tudo sincronizado.'); },
+  atualizar: async () => { await buscarJogos(); await liquidar(); avisar(S.meta ? `Tudo sincronizado. Jogos e odds são de ${quando(S.meta.em)}.` : 'Tudo sincronizado.'); },
   recarga: () => seguro(async () => { await mexer('contas/' + S.eu, c => c.saldo < 500 ? { saldo: c.saldo + 10000, recargas: c.recargas + 1 } : null); avisar('Banca recarregada com R$ 100,00 fake!'); }),
-  filtro: v => S.filtro = v, liga: v => S.liga = v, abrir: v => S.abertos[v] = !S.abertos[v], sel: togSel, limparBil: () => S.bilhete = [], valor: v => S.valor = v, apostar: () => seguro(apostar),
+  filtro: v => S.filtro = v, liga: v => S.liga = v, abrir: v => S.abertos[v] = !S.abertos[v], sel: togSel, maisj: () => S.max = (S.max || 40) + 40, compb: () => compartilhar(S.bilhete, S.valor), compa: v => { const b = S.apostas[v]; if (b) compartilhar(b.sels, (b.valor / 100).toFixed(2).replace('.', ',')); }, fechalnk: () => S.link = '', limparBil: () => { S.bilhete = []; S.veio = ''; }, valor: v => S.valor = v, apostar: () => seguro(apostar),
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
-  bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacdes: () => { if (!BB.segurou) desfazerBac(); }, bacrep: repetirBac, bacregras: () => { BB.regras = true; BB.menu = false; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = BB.regras = false; bacTick(); },
+  bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = false; bacTick(); },
   trregras: () => TR.regras = !TR.regras, trajuda: () => TR.ajuda = !TR.ajuda, trnovo: () => TR.criando = true, trcancela: () => TR.criando = false, trn: v => TR.n = +v, trd: v => TR.d = v, trv: v => TR.valor = v, trcriar: () => seguro(criarMesa), trentra: (v, k) => seguro(() => entrarMesa(v, +k)), trmesa: v => TR.mesa = v, trlobby: () => { TR.mesa = null; TR.saindo = false; }, trsaindo: () => TR.saindo = true, trficar: () => TR.saindo = false, trsai: v => seguro(() => sairMesa(v)), trjoga: (v, k) => seguro(() => jogarCarta(v, k)), trpede: v => seguro(() => pedir(v)), trsim: v => seguro(() => responder(v, true)), trnao: v => seguro(() => responder(v, false)),
   menu: () => S.menu = !S.menu, ...A_ROL, ...A_AV, ...A_MN
 };
@@ -134,7 +134,7 @@ const rodadas = (nome, n) => ouvir(db.collection(nome).orderBy('r', 'desc').limi
 function meuOuvir(q, guarda) { soMeu.push(q.onSnapshot(s => { guarda(s); render(); }, e => console.warn(e))); }
 function precisa(aba) {
   if (!S.eu) return;
-  if (aba === 'bacbo') uma('bac', () => { ouvir(db.collection('bacap').where('ab', '==', true), abertas('bacap')); ouvir(db.collection('bacrod').orderBy('r', 'desc').limit(120), s => { const o = {}, ag = rodadaAgora(); s.docs.forEach(d => o[d.id] = { ...d.data(), id: d.id }); if (S.bacrod[ag]) o[ag] ||= S.bacrod[ag]; S.bacrod = o; }); });
+  if (aba === 'bacbo') uma('bac', () => { ouvir(db.collection('bacap').where('ab', '==', true), abertas('bacap')); rodadas('bacrod', 25); });
   if (aba === 'roleta') uma('rol', () => { ouvir(db.collection('rolap').where('ab', '==', true), abertas('rolap')); rodadas('rolrod', 40); });
   if (aba === 'aviao') { uma('aviao', ligarAviao); if (AV.quem !== S.eu) { AV.quem = S.eu; AV.P = [novoPainel(), novoPainel()]; AV.minhas = null; recuperarAv(); } }
   if (aba === 'mines' && MN.quem !== S.eu) { MN.quem = S.eu; MN.rod = 0; MN.plano.clear(); abrirMines(); }
@@ -152,12 +152,14 @@ async function entrou() {
   soMeu.splice(0).forEach(f => f()); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
   for (const nome of ['bacap', 'rolap']) try { const s = await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get(); s.docs.forEach(d => { S[nome][d.id] ||= { ...d.data(), id: d.id }; }); } catch (e) { console.warn(e); }
 }
-// Jogos: arquivo atualizado de hora em hora no próprio site
+// Jogos, placares e odds: um robô do GitHub atualiza o ramo "dados" a cada 20 minutos
+const DADOS = 'https://raw.githubusercontent.com/Mateus000077/fakebet/dados/jogos.json';
 async function buscarJogos() {
   try {
-    const x = await (await fetch('dados/jogos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })).json(), o = {};
+    const n = Math.floor(Date.now() / 60000), le = async u => { const r = await fetch(u + '?t=' + n, { cache: 'no-store' }); if (!r.ok) throw new Error(u); return r.json(); };
+    const x = await le(DADOS).catch(() => le('dados/jogos.json')), o = {};
     for (const L of Object.values(x.ligas)) if (ESP[L.esp]) for (const id in L.jogos || {}) { const j = L.jogos[id]; if (j && j.casa && j.fora && !isNaN(new Date(j.ini))) o[id] = { ...j, id, esp: L.esp, liga: L.liga, ord: L.ord }; }
-    S.jogos = o; S.meta = { em: x.em }; render(); liquidar();
+    S.jogos = o; S.meta = { em: x.em }; abrirLink(); render(); liquidar();
   } catch (e) { console.warn(e); }
 }
 async function ligar() {
