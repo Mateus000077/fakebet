@@ -5,6 +5,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const real = c => Math.abs(c) >= 1e17 ? (c < 0 ? '-' : '') + 'R$ ' + (Math.abs(c) / 1e20).toLocaleString('pt-BR', { maximumFractionDigits: 3 }) + ' quintilhões' : (c < 0 ? '-' : '') + 'R$ ' + (Math.abs(c) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Versão curta para cabeçalhos apertados: R$ 1,71 bi
 const realC = c => { const n = c / 100, f = (d, t) => 'R$ ' + (Math.floor(n / d * 100) / 100).toLocaleString('pt-BR') + ' ' + t; return Math.abs(c) >= 1e17 ? real(c) : n >= 1e15 ? f(1e15, 'quatri') : n >= 1e12 ? f(1e12, 'tri') : n >= 1e9 ? f(1e9, 'bi') : n >= 1e7 ? f(1e6, 'mi') : real(c); };
+// Valor que encolhe a letra até caber na caixa
+const cabe = (t, max, cl = '') => `<span class="fit" style="--n:${t.length};--m:${max}px"><b class="mono ${cl}">${t}</b></span>`;
 const num2 = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const lerValor = t => { t = String(t).trim(); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const n = parseFloat(t); return isFinite(n) && n > 0 ? Math.round(n * 100) : 0; };
 const TZ = 'America/Sao_Paulo';
