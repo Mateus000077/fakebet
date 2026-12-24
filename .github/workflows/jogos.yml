@@ -20,10 +20,12 @@ jobs:
       - name: Buscar jogos, placares e odds
         run: |
           git fetch --depth 1 origin dados && git show FETCH_HEAD:jogos.json > /tmp/antes.json || echo '{}' > /tmp/antes.json
+          git show FETCH_HEAD:historico.json > /tmp/historico.json || echo '{}' > /tmp/historico.json
+          python3 dados/historico.py /tmp/historico.json
           python3 dados/atualizar.py /tmp/antes.json /tmp/jogos.json
       - name: Guardar no ramo dados
         run: |
-          mkdir /tmp/ramo && cp /tmp/jogos.json /tmp/ramo/ && cd /tmp/ramo && git init -q -b dados
+          mkdir /tmp/ramo && cp /tmp/jogos.json /tmp/historico.json /tmp/ramo/ && cd /tmp/ramo && git init -q -b dados
           git config user.name "FakeBet" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "Jogos e odds"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dados

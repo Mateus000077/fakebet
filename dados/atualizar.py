@@ -160,4 +160,4 @@ def main():
     d['ligas'] = {k: L for k, L in d['ligas'].items() if L['jogos']}; d['log'] = log
     if sum(len(L['jogos']) for L in d['ligas'].values()) < 5: sys.exit('poucos jogos')
     json.dump(d, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':')); print('\n'.join(log))
-main()
+if __name__ == '__main__': main()
