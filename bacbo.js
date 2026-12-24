@@ -1,5 +1,5 @@
 // Bac Bo: rodada de 30 s igual para todo mundo (17 s de apostas, dados, resultado)
-const FICHAS = [[1, '1', '#d4d9de', '#111'], [5, '5', '#dc4a41'], [10, '10', '#3b82f6'], [25, '25', '#1fae74'], [50, '50', '#f07a22'], [100, '100', '#8b3fe0'], [250, '250', '#e2559a'], [500, '500', '#22ab98'], [1000, '1K', '#e0b521', '#111'], [2500, '2,5K', '#7c3aed'], [5000, '5K', '#8a4513'], [10000, '10K', '#3f3a9c'], [25000, '25K', '#c026d3'], [50000, '50K', '#f59e0b', '#111'], [100000, '100K', '#18181b', '#facc15'], [500000, '500K', '#e11d48'], [1000000, '1M', '#4a94a8'], [5000000, '5M', '#0f766e'], [10000000, '10M', '#a16207']];
+const FICHAS = [[1, '1', '#d4d9de', '#111'], [5, '5', '#dc4a41'], [10, '10', '#3b82f6'], [25, '25', '#1fae74'], [50, '50', '#f07a22'], [100, '100', '#8b3fe0'], [250, '250', '#e2559a'], [500, '500', '#22ab98'], [1000, '1K', '#e0b521', '#111'], [2500, '2,5K', '#7c3aed'], [5000, '5K', '#8a4513'], [10000, '10K', '#3f3a9c'], [25000, '25K', '#c026d3'], [50000, '50K', '#f59e0b', '#111'], [100000, '100K', '#18181b', '#facc15'], [500000, '500K', '#e11d48'], [1000000, '1M', '#4a94a8'], [5000000, '5M', '#0f766e'], [10000000, '10M', '#a16207'], [50000000, '50M', '#9333ea'], [100000000, '100M', '#0369a1'], [500000000, '500M', '#be123c'], [1000000000, '1B', '#111827', '#fde047']];
 const PAGA = t => t === 2 || t === 12 ? 88 : t === 3 || t === 11 ? 25 : t === 4 || t === 10 ? 10 : t === 5 || t === 9 ? 6 : 4;
 const AREA = { j: 'Jogador', b: 'Banca', e: 'Empate' };
 const BB = { ficha: 10, menu: false, hist: false, confirma: false, pend: { j: 0, b: 0, e: 0 }, rod: 0, abrindo: 0 };
@@ -15,7 +15,7 @@ function apostarBac(area) {
   if (S.leitura) return avisar('Você só pode ver. Peça ao dono permissão de edição para jogar.', 'ruim');
   if (segundo() >= 16.5) return bacAviso('Apostas fechadas. Espere a próxima rodada.');
   if (BB.rod !== r) { BB.rod = r; BB.pend = { j: 0, b: 0, e: 0 }; }
-  const ja = totAp(S.bacap[id]) + totAp(BB.pend); if (ja + v > 1e9) return bacAviso('O limite por rodada é R$ 10.000.000.');
+ 
   if (eu().saldo - totAp(BB.pend) < v) return bacAviso('Saldo fake insuficiente para essa ficha.');
   BB.pend[area] += v; bacTick(); clearTimeout(BB.t); BB.t = setTimeout(enviarBac, 450);
 }
@@ -54,7 +54,7 @@ async function excluirRodadas() {
 const PIP = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 const dado = n => n ? `<span class="pips">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<i class="${PIP[n].includes(i) ? 'p' : ''}"></i>`).join('')}</span>` : '<b>?</b>';
 const fichaHtml = ([v, t, c, tx], cl = '') => `<span class="ficha ${cl}" style="--f:${c};--t:${tx || '#fff'}"><em>${t}</em></span>`;
-const fichaDe = c => { const f = [...FICHAS].reverse().find(f => f[0] * 100 <= c) || FICHAS[0]; const n = c / 100; return fichaHtml([0, n >= 1e6 ? v1(+(n / 1e6).toFixed(1)) + 'M' : n >= 1e3 ? v1(+(n / 1e3).toFixed(1)) + 'K' : v1(n), f[2], f[3]], 'mini'); };
+const fichaDe = c => { const f = [...FICHAS].reverse().find(f => f[0] * 100 <= c) || FICHAS[0]; const n = c / 100; return fichaHtml([0, n >= 1e15 ? v1(+(n / 1e15).toFixed(1)) + 'Q' : n >= 1e12 ? v1(+(n / 1e12).toFixed(1)) + 'T' : n >= 1e9 ? v1(+(n / 1e9).toFixed(1)) + 'B' : n >= 1e6 ? v1(+(n / 1e6).toFixed(1)) + 'M' : n >= 1e3 ? v1(+(n / 1e3).toFixed(1)) + 'K' : v1(n), f[2], f[3]], 'mini'); };
 
 function telaBac() {
   return `<div class="bac" id="bac"><i class="corda"></i><div class="bacin">
@@ -64,7 +64,7 @@ function telaBac() {
   <div class="mesa"><button class="lado az" data-a="bac" data-v="j"><span id="rj"></span><i id="aj"></i><small>1:1</small><b>JOGADOR</b></button><button class="lado vr" data-a="bac" data-v="b"><span id="rb"></span><i id="ab"></i><small>1:1</small><b>BANCA</b></button>
   <button class="emp" data-a="bac" data-v="e"><small>EMPATE PAGA</small>${[['2, 12', 88], ['3, 11', 25], ['4, 10', 10], ['5, 9', 6], ['6, 7, 8', 4]].map(([a, b]) => `<span class="mono"><i>${a}</i><u></u><i>${b}:1</i></span>`).join('')}<b>EMPATE</b><i id="ae"></i></button></div>
   <div class="fichas" id="fichas">${FICHAS.map(f => `<button data-a="ficha" data-v="${f[0]}" aria-label="Ficha de R$ ${f[0]}">${fichaHtml(f)}</button>`).join('')}</div>
-  <footer><div><span class="vivo2" id="bv"></span><p>Aposta <span id="bpl">pendente</span> <b class="mono" id="bp"></b></p><p>Saldo <b class="mono" id="bs2"></b></p></div><div class="bdir"><button class="red g" data-a="bacmenu" aria-label="Menu">${IC.menu}</button><small class="mono" id="bh"></small><p>Bac Bo Fake <b class="mono">R$ 1–10.000.000</b></p></div></footer>
+  <footer><div><span class="vivo2" id="bv"></span><p>Aposta <span id="bpl">pendente</span> <b class="mono" id="bp"></b></p><p>Saldo <b class="mono" id="bs2"></b></p></div><div class="bdir"><button class="red g" data-a="bacmenu" aria-label="Menu">${IC.menu}</button><small class="mono" id="bh"></small><p>Bac Bo Fake <b class="mono">sem limite</b></p></div></footer>
   <div id="bx"></div></div></div>`;
 }
 const setH = (id, h) => { const e = document.getElementById(id); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } };
@@ -77,7 +77,7 @@ function bacTick() {
   const mostra = !abre && !rola && rod?.d;
   setT('bn', String(Math.ceil(abre ? 17 - s : 30 - s))); setT('bf', abre ? `Apostas: ${Math.ceil(17 - s)}s` : rola ? 'Rolando...' : `Próxima: ${Math.ceil(30 - s)}s`);
   const c = $('#bc'); c.style.strokeDashoffset = abre ? 100 - (17 - s) / 17 * 100 : 100 - (30 - s) / 13 * 100; c.style.stroke = abre ? '#fff' : '#facc15';
-  setT('bs', real(eu().saldo - totAp(p))); setT('bs2', real(eu().saldo - totAp(p))); setT('bh', '# ' + horaRod(r));
+  setT('bs', realC(eu().saldo - totAp(p))); setT('bs2', real(eu().saldo - totAp(p))); setT('bh', '# ' + horaRod(r));
   for (let i = 0; i < 4; i++) { const e = $('#d' + i); e.classList.toggle('fora', abre); e.classList.toggle('rola', rola && tem); setH('d' + i, dado(mostra ? rod.d[i] : rola && tem ? 1 + (Math.floor(Date.now() / 110) + i * 2) % 6 : 0)); }
   const face = (a, b) => abre ? '' : `<span class="faces ${mostra ? '' : 'q'}"><i>${dado(mostra ? a : 0)}</i><i>${dado(mostra ? b : 0)}</i></span><strong>${mostra ? a + b : '?'}</strong>`;
   setH('rj', face(rod?.d?.[0], rod?.d?.[1])); setH('rb', face(rod?.d?.[2], rod?.d?.[3]));

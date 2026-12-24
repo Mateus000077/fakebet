@@ -1,7 +1,7 @@
-// Roleta europeia (um zero): rodada de 45 s igual para todo mundo
+// Roleta europeia (um zero): rodada de 40 s igual para todo mundo
 const RODA = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const VERM = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-const RD = 45, RFECHA = 25, RGIRA = 34; // aposta até 25 s, bola gira até 34 s, resultado até 45 s
+const RD = 40, RFECHA = 25, RGIRA = 34; // aposta até 25 s, bola gira até 34 s, resultado até 40 s
 const corN = n => n === 0 ? 'v' : VERM.has(n) ? 'r' : 'p';
 const seq = (a, b, p = 1) => { const r = []; for (let i = a; i <= b; i += p) r.push(i); return r; };
 const FORA = { d1: ['1ª dúzia', seq(1, 12)], d2: ['2ª dúzia', seq(13, 24)], d3: ['3ª dúzia', seq(25, 36)], c1: ['Coluna 1', seq(1, 34, 3)], c2: ['Coluna 2', seq(2, 35, 3)], c3: ['Coluna 3', seq(3, 36, 3)], baixo: ['1 a 18', seq(1, 18)], alto: ['19 a 36', seq(19, 36)], par: ['Par', seq(2, 36, 2)], impar: ['Ímpar', seq(1, 35, 2)], verm: ['Vermelho', seq(1, 36).filter(n => VERM.has(n))], preto: ['Preto', seq(1, 36).filter(n => !VERM.has(n))] };
@@ -21,7 +21,7 @@ function rolAviso(t) { RB.msg = t; rolTick(); clearTimeout(RB.m); RB.m = setTime
 function minhas() { const r = rRod(); if (RB.rod !== r || RB.conta !== S.eu) { if (RB.conta === S.eu && somaR(RB.ap)) RB.ult = RB.ap; if (RB.conta !== S.eu) RB.ult = {}; RB.rod = r; RB.conta = S.eu; RB.ap = { ...(S.rolap[r + '_' + S.eu]?.ap || {}) }; RB.pago = somaR(RB.ap); RB.hist = []; } return RB.ap; }
 function rolMuda(novo) {
   if (S.leitura) return avisar('Você só pode ver. Peça ao dono permissão de edição para jogar.', 'ruim'); const at = minhas(); if (rSeg() >= RFECHA - .7) return rolAviso('Apostas encerradas. Espere a próxima rodada.');
-  for (const k in novo) if (!novo[k]) delete novo[k]; const t = somaR(novo); if (t > 1e9) return rolAviso('O limite por rodada é R$ 10.000.000.'); if (t - RB.pago > eu().saldo) return rolAviso('Saldo fake insuficiente para essa ficha.');
+  for (const k in novo) if (!novo[k]) delete novo[k]; const t = somaR(novo); if (t - RB.pago > eu().saldo) return rolAviso('Saldo fake insuficiente para essa ficha.');
   RB.hist.push(at); RB.ap = novo; rolTick(); clearTimeout(RB.t); RB.t = setTimeout(rolSalva, 400);
 }
 const porFichas = (o, mult = 1) => { const n = { ...minhas() }; for (const k in o) n[k] = (n[k] || 0) + o[k] * RB.ficha * 100 * mult; rolMuda(n); };
@@ -46,13 +46,13 @@ async function pagarRol() {
 // Pano: zero + 12 colunas de números + coluna 2:1 (14 x 5 unidades)
 const numEm = (c, l) => 3 * c + 3 - l; // l = 0 em cima
 const PONTOS = (() => {
-  const P = [], add = (k, x, y, w, h) => P.push([k.sort((a, b) => a - b).join('-'), x, y, w, h]), b = .3;
+  const P = [], add = (k, x, y, w, h) => P.push([k.sort((a, b) => a - b).join('-'), x, y, w, h]), b = .34;
   for (let c = 0; c < 12; c++) for (let l = 0; l < 3; l++) { const n = numEm(c, l), x = c + 1; if (l < 2) add([n, numEm(c, l + 1)], x + b / 2, l + 1 - b / 2, 1 - b, b); if (c < 11) add([n, numEm(c + 1, l)], x + 1 - b / 2, l + b / 2, b, 1 - b); if (l < 2 && c < 11) add([n, numEm(c, l + 1), numEm(c + 1, l), numEm(c + 1, l + 1)], x + 1 - b / 2, l + 1 - b / 2, b, b); }
   for (let c = 0; c < 12; c++) { const t = [numEm(c, 0), numEm(c, 1), numEm(c, 2)]; add(t, c + 1 + b / 2, 3 - b / 2, 1 - b, b); if (c < 11) add([...t, ...t.map(n => n + 3)], c + 2 - b / 2, 3 - b / 2, b, b); }
   [3, 2, 1].forEach((n, l) => add([0, n], 1 - b / 2, l + b / 2, b, 1 - b)); add([0, 2, 3], 1 - b / 2, 1 - b / 2, b, b); add([0, 1, 2], 1 - b / 2, 2 - b / 2, b, b); add([0, 1, 2, 3], 1 - b / 2, 3 - b / 2, b, b); return P;
 })();
 const CENTRO = (() => { const C = { 0: [.5, 1.5] }; for (let c = 0; c < 12; c++) for (let l = 0; l < 3; l++) C[numEm(c, l)] = [c + 1.5, l + .5]; PONTOS.forEach(([k, x, y, w, h]) => C[k] = [x + w / 2, y + h / 2]);['c3', 'c2', 'c1'].forEach((k, i) => C[k] = [13.5, i + .5]);['d1', 'd2', 'd3'].forEach((k, i) => C[k] = [3 + i * 4, 3.5]);['baixo', 'par', 'verm', 'preto', 'impar', 'alto'].forEach((k, i) => C[k] = [2 + i * 2, 4.5]); return C; })();
-const caixa = (x, y, w, h) => `left:${x / 14 * 100}%;top:${y / 5 * 100}%;width:${w / 14 * 100}%;height:${h / 5 * 100}%`;
+const caixa = (x, y, w, h) => `--x:${+x.toFixed(3)};--y:${+y.toFixed(3)};--w:${+w.toFixed(3)};--h:${+h.toFixed(3)}`; // o CSS deita a mesa no computador e põe em pé no celular
 function pano() {
   const B = (k, x, y, w, h, cl, t, r) => `<button data-a="rl" data-v="${k}" class="cz ${cl}" style="${caixa(x, y, w, h)}" aria-label="${r || nomeAp(k)}">${t}</button>`; let h = B('0', 0, 0, 1, 3, 'v zero', '0');
   for (let c = 0; c < 12; c++) for (let l = 0; l < 3; l++) { const n = numEm(c, l); h += B(String(n), c + 1, l, 1, 1, corN(n), n); }
@@ -76,34 +76,36 @@ function roda() {
   <circle id="bola" r="7" fill="#fff" stroke="#9aa" stroke-width="1"/></svg>`;
 }
 function telaRol() {
-  return `<div class="rol" id="rol"><header><span class="bdupla">${btMenu}${btVolta}</span><div class="rst"><b id="rlst"></b><span class="rbar"><i id="rlb"></i></span></div><div class="bsal mono">Saldo <b id="rls"></b></div></header>
-  <div class="rtopo"><div class="rwheel">${roda()}<div class="rres" id="rlres"></div></div><div class="rinfo"><span class="rot">Últimos números</span><div class="rhist" id="rlh"></div><div id="rlest"></div><span class="rot">Na mesa agora</span><div class="rmesa" id="rlm"></div></div></div>
-  <p class="rmsg" id="rlmsg" role="status"></p>
-  <div class="rpx"><div class="pano" id="pano">${pano()}<div class="rfs" id="rlf"></div></div></div>
-  <div class="rctl"><div class="fichas" id="rlfi">${FICHAS.map(f => `<button data-a="rlficha" data-v="${f[0]}" aria-label="Ficha de R$ ${f[0]}">${fichaHtml(f)}</button>`).join('')}</div><div class="rbts"><button data-a="rldesf">↩ Desfazer</button><button data-a="rlrep">🔁 Repetir</button><button data-a="rldob">×2 Dobrar</button><button data-a="rlapaga" id="rlap">⌫ Apagar ficha</button><button data-a="rllimpa">✕ Limpar</button></div></div>
-  <div class="rtot"><span>Aposta total <b class="mono" id="rlt"></b></span><span>Fichas em <b class="mono" id="rlq"></b> números</span></div>
-  <div class="cxr"><div class="cab"><h3>Pista: vizinhos e setores</h3><div class="passo"><span>Vizinhos de cada lado</span><button data-a="rlv" data-v="-1" aria-label="Menos">−</button><b class="mono" id="rlv"></b><button data-a="rlv" data-v="1" aria-label="Mais">+</button></div></div><div class="rpx"><div class="pis">${pista()}</div></div></div>
-  <details class="cxr"><summary>Quanto paga cada aposta</summary><div class="paga">${[['Pleno', '1 número', '35:1'], ['Cavalo', '2 números, na linha entre eles', '17:1'], ['Rua', '3 números, embaixo da fileira', '11:1'], ['Quadra', '4 números, no cruzamento', '8:1'], ['Linha', '6 números, entre duas ruas', '5:1'], ['Dúzia ou coluna', '12 números', '2:1'], ['Cor, par/ímpar, 1–18/19–36', '18 números', '1:1']].map(([a, b, c]) => `<p><b>${a}</b><span>${b}</span><i class="mono">${c}</i></p>`).join('')}</div><p class="mini">Roda europeia, com um zero só: a casa fica com 2,7% em média. O dinheiro é fake.</p></details></div>`;
+  const bt = (a, ic, n, id = '') => `<button data-a="${a}" ${id && `id="${id}"`}><i>${ic}</i>${n}</button>`;
+  return `<div class="rol" id="rol"><header><span class="bdupla">${btMenu}${btVolta}</span><div class="rst"><b id="rlst"></b><span class="rbar"><i id="rlb"></i></span></div><div class="bsal mono"><small>Saldo</small><b id="rls"></b></div></header>
+  <div class="rhist" id="rlh" aria-label="Últimos números"></div><p class="rmsg" id="rlmsg" role="status"></p>
+  <section class="rgiro"><div class="rwheel">${roda()}<div class="rres" id="rlres"></div></div><div class="rinfo"><span class="rot">Suas apostas</span><div class="rmy" id="rlmy"></div><span class="rot">Na mesa agora</span><div class="rmesa" id="rlm"></div><div id="rlest"></div></div></section>
+  <section class="raposta"><div class="pano" id="pano">${pano()}<div class="rfs" id="rlf"></div></div><div class="cxr"><div class="passo"><span>Vizinhos de cada lado</span><button data-a="rlv" data-v="-1" aria-label="Menos">−</button><b class="mono" id="rlv"></b><button data-a="rlv" data-v="1" aria-label="Mais">+</button></div><div class="pis">${pista()}</div><p class="mini">Toque num número para apostar nele e nos vizinhos da roda, ou num setor inteiro.</p></div>
+  <div class="fichas" id="rlfi">${FICHAS.map(f => `<button data-a="rlficha" data-v="${f[0]}" aria-label="Ficha de R$ ${f[0].toLocaleString('pt-BR')}">${fichaHtml(f)}</button>`).join('')}</div>
+  <div class="rbts">${bt('rldesf', '↩', 'Desfazer')}${bt('rlrep', '⟳', 'Repetir')}${bt('rldob', '×2', 'Dobrar')}${bt('rlapaga', '⌫', 'Apagar', 'rlap')}${bt('rllimpa', '✕', 'Limpar')}${bt('rlvista', '◎', 'Vizinhos', 'rlvi')}${bt('rlajuda', '?', 'Prêmios')}</div></section><div id="rlx"></div></div>`;
 }
+const PREMIOS = [['Pleno', '1 número', '35:1'], ['Cavalo', '2 números, na linha entre eles', '17:1'], ['Rua', '3 números, na beira da fileira', '11:1'], ['Quadra', '4 números, no cruzamento', '8:1'], ['Linha', '6 números, entre duas ruas', '5:1'], ['Dúzia ou coluna', '12 números', '2:1'], ['Cor, par/ímpar, 1–18/19–36', '18 números', '1:1']];
 const cobre = k => { document.querySelectorAll('#pano .luz').forEach(e => e.classList.remove('luz')); if (k) numsDe(k).forEach(n => $(`#pano .cz[data-v="${n}"]`)?.classList.add('luz')); };
 document.addEventListener('pointerover', e => { if (S.aba === 'roleta') cobre(e.target.closest?.('#pano [data-v]')?.dataset.v); });
 const RPASSO = 360 / 37, giro = t => t * 14 % 360;
 function anima() {
-  if (S.aba !== 'roleta' || !$('#rotor')) return RB.raf = 0; const t = Date.now() / 1000, s = rSeg(), r = rRod(), rt = giro(t), gir = s >= RFECHA && s < RGIRA, n = rolN(s < RFECHA ? r - 1 : r), alvo = RODA.indexOf(n) * RPASSO, sabe = !apRol(r).length || S.rolrod[r]; let ang = alvo + rt, raio = 98;
+  if (S.aba !== 'roleta' || !$('#rotor') || !$('#rol').classList.contains('gira')) return RB.raf = 0; const t = Date.now() / 1000, s = rSeg(), r = rRod(), rt = giro(t), gir = s >= RFECHA && s < RGIRA, n = rolN(s < RFECHA ? r - 1 : r), alvo = RODA.indexOf(n) * RPASSO, sabe = !apRol(r).length || S.rolrod[r]; let ang = alvo + rt, raio = 98;
   if (gir) { const u = (s - RFECHA) / (RGIRA - RFECHA), e = 1 - Math.pow(1 - u, 2.2), fim = alvo + giro(t + RGIRA - s); ang = (sabe ? fim : 0) - (1 - e) * 360 * 9; const q = Math.max(0, (u - .62) / .38); raio = 160 - 62 * Math.min(1, q * 1.25) + (q > .3 && q < 1 ? Math.abs(Math.sin(q * 17)) * 16 * (1 - q) : 0); }
   $('#rotor').setAttribute('transform', `rotate(${rt.toFixed(2)} 200 200)`); const a = (ang - 90) * Math.PI / 180, b = $('#bola'); b.setAttribute('cx', (200 + raio * Math.cos(a)).toFixed(1)); b.setAttribute('cy', (200 + raio * Math.sin(a)).toFixed(1)); RB.raf = requestAnimationFrame(anima);
 }
 function rolTick() {
-  if (S.aba !== 'roleta' || !$('#rol') || !eu()) return; if (!RB.raf) RB.raf = requestAnimationFrame(anima); const r = rRod(), s = rSeg(), ap = minhas(), T = somaR(ap), abre = s < RFECHA, gir = !abre && s < RGIRA, L = apRol(r); if (!abre && L.length && !S.rolrod[r]) sortearRol(r); const res = !abre && !gir && (!L.length || S.rolrod[r]) ? rolN(r) : null;
-  setT('rlst', abre ? (s > RFECHA - 5 ? `Últimas apostas: ${Math.ceil(RFECHA - s)} s` : `Façam suas apostas: ${Math.ceil(RFECHA - s)} s`) : gir ? 'Apostas encerradas' : `Próxima rodada em ${Math.ceil(RD - s)} s`); $('#rlb').style.width = (abre ? (1 - s / RFECHA) * 100 : gir ? 100 : (RD - s) / (RD - RGIRA) * 100) + '%'; $('#rol').classList.toggle('fecha', !abre); $('#rol').classList.toggle('corre', abre && s > RFECHA - 5);
-  setT('rls', real(eu().saldo - (T - RB.pago))); setT('rlt', real(T)); setT('rlq', String(new Set(Object.keys(ap).flatMap(numsDe)).size)); setT('rlv', String(RB.viz)); $('#rlap').classList.toggle('on', RB.apaga);
+  if (S.aba !== 'roleta' || !$('#rol') || !eu()) return; const r = rRod(), s = rSeg(), ap = minhas(), T = somaR(ap), abre = s < RFECHA, gir = !abre && s < RGIRA, L = apRol(r); if (!abre && L.length && !S.rolrod[r]) sortearRol(r); const res = !abre && !gir && (!L.length || S.rolrod[r]) ? rolN(r) : null;
+  setT('rlst', abre ? (s > RFECHA - 5 ? `Últimas apostas: ${Math.ceil(RFECHA - s)} s` : `Apostas abertas: ${Math.ceil(RFECHA - s)} s`) : gir ? 'Apostas encerradas' : `Próxima: ${Math.ceil(RD - s)} s`); $('#rlb').style.width = (abre ? (1 - s / RFECHA) * 100 : gir ? 100 : (RD - s) / (RD - RGIRA) * 100) + '%'; $('#rol').classList.toggle('gira', !abre); $('#rol').classList.toggle('pistav', !!RB.pista); if (!abre && !RB.raf) RB.raf = requestAnimationFrame(anima); $('#rlvi').classList.toggle('on', !!RB.pista); $('#rlvi').lastChild.textContent = RB.pista ? 'Mesa' : 'Vizinhos'; $('#rol').classList.toggle('corre', abre && s > RFECHA - 5);
+  setT('rls', realC(eu().saldo - (T - RB.pago))); setT('rlv', String(RB.viz)); $('#rlap').classList.toggle('on', RB.apaga);
   setH('rlres', res === null ? '' : `<b class="${corN(res)}">${res}</b><small>${res ? `${VERM.has(res) ? 'Vermelho' : 'Preto'} · ${res % 2 ? 'Ímpar' : 'Par'} · ${res < 19 ? '1–18' : '19–36'}` : 'Zero'}</small>`);
   document.querySelectorAll('#pano .cz').forEach(e => e.classList.toggle('sai', res !== null && numsDe(e.dataset.v).includes(res)));
-  setH('rlf', Object.entries(ap).map(([k, v]) => { const [x, y] = CENTRO[k] || [0, 0]; return `<span class="${res !== null && !numsDe(k).includes(res) ? 'perde' : ''}" style="left:${x / 14 * 100}%;top:${y / 5 * 100}%">${fichaDe(v)}</span>`; }).join(''));
-  const N = seq(1, 40).map(i => rolN(r - i)), H = (res !== null ? [res] : []).concat(N); setH('rlh', H.slice(0, 16).map((n, i) => `<b class="${corN(n)} ${i ? '' : 'novo'}">${n}</b>`).join(''));
+  setH('rlf', Object.entries(ap).map(([k, v]) => { const [x, y] = CENTRO[k] || [0, 0]; return `<span class="${res !== null && !numsDe(k).includes(res) ? 'perde' : ''}" style="--x:${x};--y:${y}">${fichaDe(v)}</span>`; }).join(''));
+  const N = seq(1, 40).map(i => rolN(r - i)), H = (res !== null ? [res] : []).concat(N); setH('rlh', H.slice(0, 18).map((n, i) => `<b class="${corN(n)} ${i ? '' : 'novo'}">${n}</b>`).join(''));
   if (RB.estR !== r) { RB.estR = r; const C = Array(37).fill(0); N.forEach(n => C[n]++); const O = seq(0, 36).sort((a, b) => C[b] - C[a]), v = Math.round(N.filter(n => VERM.has(n)).length / .4), z = Math.round(N.filter(n => !n).length / .4), l = a => a.map(n => `<span><b class="${corN(n)}">${n}</b><small>${C[n]}x</small></span>`).join(''); setH('rlest', `<div class="qf"><div><span class="rot">Quentes</span><div>${l(O.slice(0, 4))}</div></div><div><span class="rot">Frios</span><div>${l(O.slice(-4).reverse())}</div></div></div><div class="rvp" title="Nas últimas 40 rodadas"><i class="r" style="flex:${v}">${v}%</i><i class="v" style="flex:${Math.max(z, 6)}">${z}%</i><i class="p" style="flex:${100 - v - z}">${100 - v - z}%</i></div>`); }
   setH('rlm', L.filter(a => somaR(a.ap) && !oculto(a)).map(a => `<span class="ap">${av(a, 'p')}<b>${esc(a.nome)}</b><i class="mono">${real(somaR(a.ap))}</i></span>`).join('') || '<p class="fraco">Ninguém apostou nesta rodada ainda.</p>');
-  let m = RB.msg; if (!m) { const g = res !== null && T ? ganhoRol(ap, res) : 0; m = res !== null ? T ? g > T ? `Deu ${res}! Você ganhou ${real(g - T)}.` : g === T ? `Deu ${res}. Você empatou.` : g ? `Deu ${res}. Voltou ${real(g)}, você perdeu ${real(T - g)}.` : `Deu ${res}. Você perdeu ${real(T)}.` : `Deu ${res}.` : gir ? 'A bola está girando...' : RB.apaga ? 'Toque numa ficha do pano para tirar.' : T ? 'Toque para somar mais fichas.' : 'Escolha a ficha e toque no pano. As linhas entre os números também valem.'; }
+  setH('rlmy', Object.entries(ap).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${res === null ? '' : numsDe(k).includes(res) ? 'ganha' : 'perde'}">${fichaDe(v)}${nomeAp(k)}</span>`).join('') || '<p class="fraco">Você não apostou nesta rodada.</p>');
+  setH('rlx', RB.ajuda ? `<div class="modal"><div class="painel"><h3>Quanto paga cada aposta<button class="limpar" data-a="rlajuda" aria-label="Fechar">${IC.x}</button></h3><div class="paga">${PREMIOS.map(([a, b, c]) => `<p><b>${a}</b><span>${b}</span><i class="mono">${c}</i></p>`).join('')}</div><p class="mini">Roda europeia, com um zero só: a casa fica com 2,7% em média. O dinheiro é fake e não tem limite de aposta.</p></div></div>` : '');
+  let m = RB.msg; if (!m) { const g = res !== null && T ? ganhoRol(ap, res) : 0; m = res !== null ? T ? g > T ? `Deu ${res}! Você ganhou ${real(g - T)}.` : g === T ? `Deu ${res}. Você empatou.` : g ? `Deu ${res}. Voltou ${real(g)}, você perdeu ${real(T - g)}.` : `Deu ${res}. Você perdeu ${real(T)}.` : `Deu ${res}.` : gir ? 'A bola está girando...' : RB.apaga ? 'Toque numa ficha do pano para tirar.' : T ? `Sua aposta: ${real(T)} em ${plural(new Set(Object.keys(ap).flatMap(numsDe)).size, 'número')}` : 'Escolha a ficha e toque na mesa.'; }
   setT('rlmsg', m); document.querySelectorAll('#rlfi button').forEach(b => b.classList.toggle('on', +b.dataset.v === RB.ficha));
 }
 setInterval(() => { rolTick(); if (S.eu) pagarRol(); }, 200);
@@ -111,5 +113,5 @@ const A_ROL = {
   rl: k => { if (RB.apaga) { const n = { ...minhas() }; if (!n[k]) return rolAviso('Não tem ficha sua aí.'); delete n[k]; return rolMuda(n); } porFichas({ [k]: 1 }); }, rlficha: v => { RB.ficha = +v; RB.apaga = false; rolTick(); },
   rlset: v => porFichas(SETORES[v][1]), rlviz: v => { const i = RODA.indexOf(+v), o = {}; for (let k = -RB.viz; k <= RB.viz; k++) o[RODA[(i + k + 37) % 37]] = 1; porFichas(o); }, rlv: v => { RB.viz = Math.max(1, Math.min(8, RB.viz + +v)); rolTick(); },
   rldesf: () => { minhas(); if (!RB.hist.length) return rolAviso('Nada para desfazer.'); const a = RB.hist.pop(), h = RB.hist; rolMuda({ ...a }); h.pop(); }, rlrep: () => { minhas(); if (!somaR(RB.ult)) return rolAviso('Você ainda não tem aposta para repetir.'); const n = { ...RB.ap }; for (const k in RB.ult) n[k] = (n[k] || 0) + RB.ult[k]; rolMuda(n); },
-  rldob: () => { const n = { ...minhas() }; if (!somaR(n)) return rolAviso('Coloque uma ficha primeiro.'); for (const k in n) n[k] *= 2; rolMuda(n); }, rlapaga: () => { RB.apaga = !RB.apaga; rolTick(); }, rllimpa: () => { if (somaR(minhas())) rolMuda({}); }
+  rldob: () => { const n = { ...minhas() }; if (!somaR(n)) return rolAviso('Coloque uma ficha primeiro.'); for (const k in n) n[k] *= 2; rolMuda(n); }, rlapaga: () => { RB.apaga = !RB.apaga; rolTick(); }, rlvista: () => { RB.pista = !RB.pista; rolTick(); }, rlajuda: () => { RB.ajuda = !RB.ajuda; rolTick(); }, rllimpa: () => { if (somaR(minhas())) rolMuda({}); }
 };
