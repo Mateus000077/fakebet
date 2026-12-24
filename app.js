@@ -1,5 +1,5 @@
 // Telas gerais, eventos e ligação com o banco
-const ABAS = [['futebol', '⚽', 'Futebol'], ['tenis', '🎾', 'Tênis'], ['mesa', '🏓', 'Tênis de Mesa'], ['bacbo', '🎲', 'Bac Bo'], ['roleta', '🎡', 'Roleta'], ['truco', '🃏', 'Truco'], ['cem', '💯', '100 pra Cada'], ['bilhete', '🎟️', 'Bilhete'], ['meus', '🧾', 'Meus bilhetes'], ['ranking', '🏆', 'Ranking'], ['transf', '💸', 'Transferir']];
+const ABAS = [['futebol', '⚽', 'Futebol'], ['tenis', '🎾', 'Tênis'], ['mesa', '🏓', 'Tênis de Mesa'], ['bacbo', '🎲', 'Bac Bo'], ['roleta', '🎡', 'Roleta'], ['truco', '🃏', 'Truco'], ['bilhete', '🎟️', 'Bilhete'], ['meus', '🧾', 'Meus bilhetes'], ['ranking', '🏆', 'Ranking'], ['transf', '💸', 'Transferir']];
 const TF = { para: '', valor: '', busca: '' };
 const marca = `<div class="marca"><span class="logo">${IC.trofeu}</span><div><b>Fake<i>Bet</i></b><small>SIMULAÇÃO FAKE</small></div></div>`;
 const avisoFake = '<p class="aviso"><b class="am">SIMULAÇÃO FAKE:</b> banca, odds e prêmios são de mentira. Sem dinheiro real, sem depósito, sem saque.</p>';
@@ -9,7 +9,7 @@ const lucro = c => c.retornado - c.apostado + Object.values(S.apostas).filter(b 
 const linhaRank = (c, i) => { const l = lucro(c), p = pend(c.id); return `<div class="lr p${i + 1} ${c.id === S.eu ? 'vc' : ''}" style="--c:${c.cor}"><span class="pos mono">${i + 1}°</span>${av(c)}<div class="q1"><b>${esc(c.nome)}${i === 0 ? ' ' + IC.coroa : ''}${c.id === S.eu ? ' <em>VOCÊ</em>' : ''}</b><small class="mono">${l >= 0 ? '+' : ''}${real(l)} · ${c.ganhos}G · ${c.perdidos}P${p ? ` · ${plural(p, 'pendente')}` : ''}${recs(c.recargas)}</small></div><div class="q2"><small>SALDO</small><b class="mono">${real(c.saldo)}</b></div></div>`; };
 
 const btMenu = `<button class="red2 bmn" data-a="menu" aria-label="Abrir menu" title="Menu">${IC.menu}</button>`;
-const GRUPOS = [['Apostas', ['futebol', 'tenis', 'mesa', 'bilhete', 'meus']], ['Cassino', ['roleta', 'bacbo']], ['Com os amigos', ['cem', 'truco', 'transf', 'ranking']]];
+const GRUPOS = [['Apostas', ['futebol', 'tenis', 'mesa', 'bilhete', 'meus']], ['Cassino', ['roleta', 'bacbo']], ['Com os amigos', ['truco', 'transf', 'ranking']]];
 function gaveta() {
   if (!S.menu || !S.eu || !eu()) return ''; const c = eu();
   return `<div class="gfundo" data-a="menu"></div><aside class="gav" role="dialog" aria-label="Menu"><div class="gt">${marca}<button class="red2" data-a="menu" aria-label="Fechar menu">${IC.x}</button></div><div class="gu">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${real(c.saldo)}</small></span></div>
@@ -29,7 +29,7 @@ function telaLogin() {
   ${cr ? `<div class="previa" style="--c:${f.cor}">${av(f, 'g')}<div><b>${esc((f.nome || '').trim() || 'Seu jogador')}</b><small class="mono">Banca fake de R$ 100,00</small></div></div><span class="rot">Escolha seu avatar</span><div class="avs">${AVATARES.map(a => `<button class="${f.avatar === a ? 'on' : ''}" data-a="avatar" data-v="${a}" aria-label="Avatar ${a}">${a}</button>`).join('')}</div><span class="rot">Cor de destaque</span><div class="cores">${CORES.map(c => `<button class="${f.cor === c ? 'on' : ''}" style="--c:${c}" data-a="cor" data-v="${c}" aria-label="Cor ${c}"></button>`).join('')}</div>` : ''}
   <p class="aviso peq">Brincadeira entre amigos: não use aqui uma senha que você usa em outro lugar.${cr ? '' : ' As contas antigas começam com a senha 123.'}</p>
   ${cr ? '' : `<span class="rot">Já tem conta? Toque no seu nome</span><div class="nomesx">${R.map(c => `<button data-a="nome" data-v="${esc(c.nome)}">${av(c, 'p')}<b>${esc(c.nome)}</b><i class="mono">${real(c.saldo)}</i></button>`).join('')}</div>`}</section>
-  <aside class="cartao"><div class="dica"><p>💯 Tem aba do 100 pra Cada: leilão com 100 moedas para cada técnico, entrada formando o pote e o campeão levando tudo.</p></div><h3>${IC.medalha} Ranking de saldo</h3><p class="mono fraco">Jogos atualizados: ${S.meta ? quando(S.meta.em) : '—'} (Brasília)</p><div class="rk est">${R.slice(0, 5).map(linhaRank).join('') || '<p class="nada">Carregando jogadores...</p>'}</div>${avisoFake}<div class="dica"><p>🃏 Tem aba de Truco mineiro: 1x1 ou 2x2, ponto até 12, com aposta e prêmio em dobro.</p></div></aside></main>`;
+  <aside class="cartao"><h3>${IC.medalha} Ranking de saldo</h3><p class="mono fraco">Jogos atualizados: ${S.meta ? quando(S.meta.em) : '—'} (Brasília)</p><div class="rk est">${R.slice(0, 5).map(linhaRank).join('') || '<p class="nada">Carregando jogadores...</p>'}</div>${avisoFake}<div class="dica"><p>🃏 Tem aba de Truco mineiro: 1x1 ou 2x2, ponto até 12, com aposta e prêmio em dobro.</p></div></aside></main>`;
 }
 function telaRanking() {
   const R = ranking(), P = [R[1], R[0], R[2]];
@@ -56,7 +56,6 @@ function telaConfig() {
 }
 const recarga = () => eu().saldo < 500 ? `<p class="aviso rec">Sua banca está quase zerada. <button class="chip vdt" data-a="recarga">🔄 Recarregar R$ 100,00 fake</button></p>` : '';
 function telaApp() {
-  if (S.aba === 'cem') return telaCem();
   const atual = ABAS.find(x => x[0] === S.aba) || ['config', '⚙️', 'Configurações'], c = eu(), pos = ranking().findIndex(x => x.id === c.id) + 1, T = { ranking: telaRanking, transf: telaTransf, meus: telaMeus, truco: telaTruco, config: telaConfig, bilhete: () => `<div class="col5">${painelBilhete()}</div>` };
   if (S.aba === 'truco' && TR.mesa) { const m = S.mesas[TR.mesa]; if (m && m.st !== 'cancelada' && m.js.some(j => j.id === S.eu)) return mesaTruco(m); }
   return `<header class="topo"><div class="l1"><div class="lm">${btMenu}${marca}</div><div class="dirt"><div class="saldo">${IC.carteira}<span><small>SALDO FAKE</small><b class="mono">${real(c.saldo)}</b></span></div><div class="uz">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${c.adm ? 'conta oculta' : pos + '° no ranking'}</small></span><button data-a="sair">${IC.troca} Sair</button></div><button class="red2" data-a="atualizar" aria-label="Atualizar" title="Atualizar">${IC.att}</button><button class="red2 ${S.aba === 'config' ? 'on' : ''}" data-a="aba" data-v="config" aria-label="Configurações" title="Configurações">${IC.config}</button></div></div>
@@ -71,31 +70,30 @@ function desenhar() {
     const a = document.activeElement, id = a && root.contains(a) && a.id, sel = id && a.selectionStart, ss = id && a.selectionEnd, keep = {}; root.querySelectorAll('[data-keep]').forEach(e => keep[e.dataset.keep] = [e.scrollLeft, e.scrollTop]); const y = scrollY;
     root.innerHTML = h; ultima = h; root.querySelectorAll('[data-keep]').forEach(e => { const k = keep[e.dataset.keep]; if (k) { e.scrollLeft = k[0]; e.scrollTop = k[1]; } });
     if (id) { const e = document.getElementById(id); if (e) { e.focus({ preventScroll: true }); try { if (sel !== null && e.setSelectionRange) e.setSelectionRange(sel, ss); } catch { } } } scrollTo(0, y);
-    document.body.className = !S.eu ? '' : bac ? 'tbac' : rol ? 'trol' : S.aba === 'cem' ? 'tcem' : $('.tmesa') ? 'ttruco' : '';
+    document.body.className = !S.eu ? '' : bac ? 'tbac' : rol ? 'trol' : $('.tmesa') ? 'ttruco' : '';
   }
   const g = $('#gav'), gh = gaveta(); if (g._h !== gh) { const era = !!g._h; g._h = gh; g.innerHTML = gh; if (gh && !era) g.querySelector('.gt button').focus({ preventScroll: true }); if (!gh && era) $('[data-a=menu]')?.focus({ preventScroll: true }); }
-  const et = $('.eta'), eo = et?.querySelector('.on'); if (eo && CP.vaba !== CP.aba) { CP.vaba = CP.aba; et.scrollLeft = eo.offsetLeft - et.offsetLeft - 20; }
-  if (rol) rolTick(); if (S.eu && S.aba === 'cem') cemTick();
+  if (rol) rolTick();
   if (bac) { bacTick(); const f = $('#fichas'); if (f && !f._ok) { f._ok = 1; const b = f.querySelector('.on'); if (b) f.scrollLeft = b.offsetLeft - f.clientWidth / 2; } }
 }
-function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = false; if (v === 'cem') { CP.det = null; CP.aba = fase(salaMinha()); } render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
+function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.filtro = 'todos'; S.avisos = []; BB.menu = BB.hist = BB.confirma = false; render(); requestAnimationFrame(() => { scrollTo(0, 0); }); }
 const A = {
   aba: irAba, auth: v => { S.auth = v; S.form.senha = S.form.senha2 = ''; S.avisos = []; }, avatar: v => S.form.avatar = v, cor: v => S.form.cor = v, nome: v => { S.form.nome = v; S.form.senha = ''; setTimeout(() => $('#senha')?.focus(), 60); },
-  sair: () => { S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; CP.sala = null; scrollTo(0, 0); },
+  sair: () => { S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; scrollTo(0, 0); },
   atualizar: async () => { await buscarJogos(); await liquidar(); avisar(S.meta ? `Tudo sincronizado. O catálogo de jogos é de ${quando(S.meta.em)} e muda de hora em hora.` : 'Tudo sincronizado.'); },
   recarga: () => seguro(async () => { await mexer('contas/' + S.eu, c => c.saldo < 500 ? { saldo: c.saldo + 10000, recargas: c.recargas + 1 } : null); avisar('Banca recarregada com R$ 100,00 fake!'); }),
   filtro: v => S.filtro = v, liga: v => S.liga = v, abrir: v => S.abertos[v] = !S.abertos[v], sel: togSel, limparBil: () => S.bilhete = [], valor: v => S.valor = v, apostar: () => seguro(apostar),
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
   bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = false; bacTick(); },
   trnovo: () => TR.criando = true, trcancela: () => TR.criando = false, trn: v => TR.n = +v, trd: v => TR.d = v, trv: v => TR.valor = v, trcriar: () => seguro(criarMesa), trentra: (v, k) => seguro(() => entrarMesa(v, +k)), trmesa: v => TR.mesa = v, trlobby: () => { TR.mesa = null; TR.saindo = false; }, trsaindo: () => TR.saindo = true, trficar: () => TR.saindo = false, trsai: v => seguro(() => sairMesa(v)), trjoga: (v, k) => seguro(() => jogarCarta(v, k)), trpede: v => seguro(() => pedir(v)), trsim: v => seguro(() => responder(v, true)), trnao: v => seguro(() => responder(v, false)),
-  menu: () => S.menu = !S.menu, ...A_CEM, ...A_ROL
+  menu: () => S.menu = !S.menu, ...A_ROL
 };
-const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v, ...C_CEM };
+const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v};
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.k); render(); });
 document.addEventListener('input', e => { const k = e.target.dataset?.i; if (!k) return; if (k.startsWith('f.')) S.form[k.slice(2)] = e.target.value; else campos[k](e.target.value); render(); });
-document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; seguro(f === 'criar' ? criarConta : f === 'entrar' ? entrar : F_CEM[f] || trocarSenha); });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; seguro(f === 'criar' ? criarConta : f === 'entrar' ? entrar : trocarSenha); });
 setInterval(() => { if (S.eu && ESP[S.aba]) render(); }, 30000);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && (S.menu || CP.det !== null)) { S.menu = false; CP.det = null; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.menu) { S.menu = false; render(); } });
 
 // Liga no banco
 function ouvir(col, guarda, depois) { col.onSnapshot(s => { guarda(s); depois?.(s); render(); }, e => { S.erro = 'A conexão com o banco caiu. Feche e abra a página de novo.'; console.warn(e); render(); }); }
@@ -111,7 +109,6 @@ function precisa(aba) {
   if (aba === 'bacbo') uma('bac', () => { ouvir(db.collection('bacap').where('ab', '==', true), abertas('bacap')); rodadas('bacrod', 25); });
   if (aba === 'roleta') uma('rol', () => { ouvir(db.collection('rolap').where('ab', '==', true), abertas('rolap')); rodadas('rolrod', 40); });
   if (aba === 'truco') uma('truco', () => ouvir(db.collection('mesas').orderBy('em', 'desc').limit(15), mapa('mesas', x => x.js)));
-  if (aba === 'cem') uma('cem', () => ouvir(db.collection('salas').orderBy('em', 'desc').limit(12), mapa('salas', x => x.js && x.cv === CATV)));
   if (aba === 'meus') uma('meus', () => meuOuvir(db.collection('apostas').where('conta', '==', S.eu).limit(300), s => { S.ap2 = {}; s.docs.forEach(d => S.ap2[d.id] = { ...d.data(), id: d.id }); juntarAp(); }));
   if (aba === 'transf') uma('transf', () => { const T = {}, g = k => s => { T[k] = s.docs.map(d => d.data()); S.transf = Object.values(T).flat(); }; ['de', 'para'].forEach(k => meuOuvir(db.collection('transf').where(k, '==', S.eu).limit(100), g(k))); });
 }
