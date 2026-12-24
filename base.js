@@ -111,7 +111,7 @@ async function entrar() {
   if (await resumo(f.senha || '', c.sal) !== c.senha) throw new Error('Senha errada. Contas antigas começam com 123.');
   abrirConta(c.id, `Bem-vindo de volta, ${c.nome}! Sua banca fake é ${real(c.saldo)}.`);
 }
-function abrirConta(id, msg) { S.eu = id; entrou(); S.aba = 'futebol'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.veio = ''; avisar(msg); abrirLink(); }
+function abrirConta(id, msg) { S.eu = id; entrou(); S.aba = 'futebol'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.veio = ''; avisar(msg); abrirLink(); abrirConvite(); }
 async function trocarSenha() {
   const f = S.form, c = eu();
   if (await resumo(f.atual || '', c.sal) !== c.senha) throw new Error('A senha atual está errada.');
