@@ -9,6 +9,7 @@ const lucro = c => c.retornado - c.apostado + Object.values(S.apostas).filter(b 
 const linhaRank = (c, i) => { const l = lucro(c), p = pend(c.id); return `<div class="lr p${i + 1} ${c.id === S.eu ? 'vc' : ''}" style="--c:${c.cor}"><span class="pos mono">${i + 1}°</span>${av(c)}<div class="q1"><b>${esc(c.nome)}${i === 0 ? ' ' + IC.coroa : ''}${c.id === S.eu ? ' <em>VOCÊ</em>' : ''}</b><small class="mono">${l >= 0 ? '+' : ''}${real(l)} · ${c.ganhos}G · ${c.perdidos}P${p ? ` · ${plural(p, 'pendente')}` : ''}${recs(c.recargas)}</small></div><div class="q2"><small>SALDO</small><b class="mono">${real(c.saldo)}</b></div></div>`; };
 
 const btMenu = `<button class="red2 bmn" data-a="menu" aria-label="Abrir menu" title="Menu">${IC.menu}</button>`;
+const btVolta = `<button class="voltar" data-a="aba" data-v="futebol" aria-label="Voltar para o início" title="Voltar">${IC.volta}</button>`;
 const GRUPOS = [['Apostas', ['futebol', 'tenis', 'mesa', 'bilhete', 'meus']], ['Cassino', ['roleta', 'bacbo']], ['Com os amigos', ['truco', 'transf', 'ranking']]];
 function gaveta() {
   if (!S.menu || !S.eu || !eu()) return ''; const c = eu();
@@ -67,13 +68,22 @@ function telaApp() {
   const atual = ABAS.find(x => x[0] === S.aba) || ['config', '⚙️', 'Configurações'], c = eu(), pos = ranking().findIndex(x => x.id === c.id) + 1, T = { ranking: telaRanking, transf: telaTransf, meus: telaMeus, truco: telaTruco, config: telaConfig, bilhete: () => `<div class="col5">${painelBilhete()}</div>` };
   if (S.aba === 'truco' && TR.mesa) { const m = S.mesas[TR.mesa]; if (m && m.st !== 'cancelada' && m.js.some(j => j.id === S.eu)) return mesaTruco(m); }
   return `<header class="topo"><div class="l1"><div class="lm">${btMenu}${marca}</div><div class="dirt"><div class="saldo">${IC.carteira}<span><small>SALDO FAKE</small><b class="mono">${real(c.saldo)}</b></span></div><div class="uz">${av(c)}<span><b>${esc(c.nome)}</b><small class="mono">${c.adm ? 'conta oculta' : pos + '° no ranking'}</small></span><button data-a="sair">${IC.troca} Sair</button></div><button class="red2" data-a="atualizar" aria-label="Atualizar" title="Atualizar">${IC.att}</button><button class="red2 ${S.aba === 'config' ? 'on' : ''}" data-a="aba" data-v="config" aria-label="Configurações" title="Configurações">${IC.config}</button></div></div>
-  <p class="onde"><span>${atual[1]}</span> ${atual[2]}${S.bilhete.length && S.aba !== 'bilhete' ? `<button class="chip vdt" data-a="aba" data-v="bilhete">🎟️ Bilhete <b>${S.bilhete.length}</b></button>` : ''}</p></header>
+  <p class="onde">${S.aba === 'futebol' ? '' : btVolta}<span>${atual[1]}</span> ${atual[2]}${S.bilhete.length && S.aba !== 'bilhete' ? `<button class="chip vdt" data-a="aba" data-v="bilhete">🎟️ Bilhete <b>${S.bilhete.length}</b></button>` : ''}</p></header>
   <main>${avisoFake}${S.leitura ? '<p class="aviso ruim">Você está só olhando.</p>' : ''}${S.avisos.map(a => `<p class="aviso ${a.tipo}" role="status">${esc(a.t)}</p>`).join('')}${recarga()}${S.aba === 'futebol' ? quemOnline() : ''}${(T[S.aba] || (() => telaEsporte(S.aba)))()}</main>`;
 }
-let ultima = '', fila = 0;
+let ultima = '', fila = 0, telaV = '';
+// Atualiza só o que mudou, sem recriar os campos: recriar fechava o teclado do celular a cada letra
+function remendar(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || a.id !== b.id) return a.replaceWith(b); if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; } if (a.isEqualNode(b)) { if (a.nodeName === 'INPUT' && a.value !== b.value) a.value = b.value; if (!a.querySelector('input,select')) return; }
+  for (const x of [...a.attributes]) if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); for (const x of b.attributes) if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value);
+  const A = [...a.childNodes], B = [...b.childNodes]; B.forEach((n, i) => A[i] ? remendar(A[i], n) : a.append(n)); A.slice(B.length).forEach(n => n.remove());
+  if (a.nodeName === 'INPUT' && a.value !== b.value) a.value = b.value; if (a.nodeName === 'SELECT') a.value = [...a.options].find(o => o.hasAttribute('selected'))?.value ?? a.options[0]?.value;
+}
 function render() { if (!fila) fila = requestAnimationFrame(desenhar); }
 function desenhar() {
   fila = 0; precisa(S.aba); if (S.eu && S.pronto && !eu()) S.eu = null; const bac = S.eu && S.aba === 'bacbo', rol = S.eu && S.aba === 'roleta', h = !S.eu ? telaLogin() : bac ? telaBac() : rol ? telaRol() : telaApp(), root = $('#app');
+  const telaA = S.eu + '|' + S.aba; if (h !== ultima && telaA === telaV && !bac && !rol) { const t = document.createElement('template'); t.innerHTML = h; const B = [...t.content.childNodes], A = [...root.childNodes]; B.forEach((n, i) => A[i] ? remendar(A[i], n) : root.append(n)); A.slice(B.length).forEach(n => n.remove()); ultima = h; document.body.className = S.eu && $('.tmesa') ? 'ttruco' : ''; }
+  telaV = telaA;
   if (h !== ultima) {
     const a = document.activeElement, id = a && root.contains(a) && a.id, sel = id && a.selectionStart, ss = id && a.selectionEnd, keep = {}; root.querySelectorAll('[data-keep]').forEach(e => keep[e.dataset.keep] = [e.scrollLeft, e.scrollTop]); const y = scrollY;
     root.innerHTML = h; ultima = h; root.querySelectorAll('[data-keep]').forEach(e => { const k = keep[e.dataset.keep]; if (k) { e.scrollLeft = k[0]; e.scrollTop = k[1]; } });
@@ -97,7 +107,7 @@ const A = {
   menu: () => S.menu = !S.menu, ...A_ROL
 };
 const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v};
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.k); render(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.k); desenhar(); });
 document.addEventListener('input', e => { const k = e.target.dataset?.i; if (!k) return; if (k.startsWith('f.')) S.form[k.slice(2)] = e.target.value; else campos[k](e.target.value); render(); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; seguro(f === 'criar' ? criarConta : f === 'entrar' ? entrar : trocarSenha); });
 setInterval(() => { if (S.eu && ESP[S.aba]) render(); }, 30000);

@@ -58,7 +58,7 @@ const fichaDe = c => { const f = [...FICHAS].reverse().find(f => f[0] * 100 <= c
 
 function telaBac() {
   return `<div class="bac" id="bac"><i class="corda"></i><div class="bacin">
-  <header><button class="red" data-a="menu" aria-label="Abrir menu">${IC.menu}</button><div class="relogio mono"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle id="bc" cx="18" cy="18" r="15" pathLength="100"/></svg><b id="bn"></b><span id="bf"></span></div><div class="bsal mono">Saldo <b id="bs"></b></div></header>
+  <header><span class="bdupla"><button class="red" data-a="menu" aria-label="Abrir menu">${IC.menu}</button><button class="red" data-a="aba" data-v="futebol" aria-label="Voltar para o início">${IC.volta}</button></span><div class="relogio mono"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle id="bc" cx="18" cy="18" r="15" pathLength="100"/></svg><b id="bn"></b><span id="bf"></span></div><div class="bsal mono">Saldo <b id="bs"></b></div></header>
   <div class="copos">${[0, 2, 1, 3].map(i => `<div class="copo"><i></i><div class="dado ${i < 2 ? 'az' : 'vr'} d${i}" id="d${i}"></div></div>`).join('')}</div>
   <div class="nomes"><b>JOGADOR</b><b>BANCA</b></div><div class="bmsg" id="bm" role="status"></div>
   <div class="mesa"><button class="lado az" data-a="bac" data-v="j"><span id="rj"></span><i id="aj"></i><small>1:1</small><b>JOGADOR</b></button><button class="lado vr" data-a="bac" data-v="b"><span id="rb"></span><i id="ab"></i><small>1:1</small><b>BANCA</b></button>

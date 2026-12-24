@@ -76,7 +76,7 @@ function roda() {
   <circle id="bola" r="7" fill="#fff" stroke="#9aa" stroke-width="1"/></svg>`;
 }
 function telaRol() {
-  return `<div class="rol" id="rol"><header>${btMenu}<div class="rst"><b id="rlst"></b><span class="rbar"><i id="rlb"></i></span></div><div class="bsal mono">Saldo <b id="rls"></b></div></header>
+  return `<div class="rol" id="rol"><header><span class="bdupla">${btMenu}${btVolta}</span><div class="rst"><b id="rlst"></b><span class="rbar"><i id="rlb"></i></span></div><div class="bsal mono">Saldo <b id="rls"></b></div></header>
   <div class="rtopo"><div class="rwheel">${roda()}<div class="rres" id="rlres"></div></div><div class="rinfo"><span class="rot">Últimos números</span><div class="rhist" id="rlh"></div><div id="rlest"></div><span class="rot">Na mesa agora</span><div class="rmesa" id="rlm"></div></div></div>
   <p class="rmsg" id="rlmsg" role="status"></p>
   <div class="rpx"><div class="pano" id="pano">${pano()}<div class="rfs" id="rlf"></div></div></div>
