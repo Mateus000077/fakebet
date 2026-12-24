@@ -108,7 +108,7 @@ function irAba(v) { S.menu = false; S.aba = v; S.busca = ''; S.liga = ''; S.max 
 const A = {
   aba: irAba, auth: v => { S.auth = v; S.form.senha = S.form.senha2 = ''; S.avisos = []; }, avatar: v => S.form.avatar = v, cor: v => S.form.cor = v, nome: v => { S.form.nome = v; S.form.senha = ''; setTimeout(() => $('#senha')?.focus(), 60); },
   sair: () => { sumir(); S.menu = false; S.eu = null; S.auth = 'entrar'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.avisos = []; TR.mesa = null; TR.criando = false; scrollTo(0, 0); },
-  atualizar: async () => { await buscarJogos(); await liquidar(); avisar(S.meta ? `Tudo sincronizado. Jogos e odds são de ${quando(S.meta.em)}.` : 'Tudo sincronizado.'); },
+  atualizar: async () => { await buscarJogos(); await placaresAoVivo(); await liquidar(); avisar(S.meta ? `Tudo sincronizado. Jogos e odds são de ${quando(S.meta.em)}.` : 'Tudo sincronizado.'); },
   recarga: () => seguro(async () => { await mexer('contas/' + S.eu, c => c.saldo < 500 ? { saldo: c.saldo + 10000, recargas: c.recargas + 1 } : null); avisar('Banca recarregada com R$ 100,00 fake!'); }),
   filtro: v => S.filtro = v, liga: v => S.liga = v, abrir: v => S.abertos[v] = !S.abertos[v], sel: togSel, maisj: () => S.max = (S.max || 40) + 40, compb: () => compartilhar(S.bilhete, S.valor), compa: v => { const b = S.apostas[v]; if (b) compartilhar(b.sels, (b.valor / 100).toFixed(2).replace('.', ',')); }, fechalnk: () => S.link = '', limparBil: () => { S.bilhete = []; S.veio = ''; }, valor: v => S.valor = v, apostar: () => seguro(apostar),
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
@@ -158,10 +158,53 @@ async function buscarJogos() {
   try {
     const n = Math.floor(Date.now() / 60000), le = async u => { const r = await fetch(u + '?t=' + n, { cache: 'no-store' }); if (!r.ok) throw new Error(u); return r.json(); };
     const x = await le(DADOS).catch(() => le('dados/jogos.json')), o = {};
-    for (const L of Object.values(x.ligas)) if (ESP[L.esp]) for (const id in L.jogos || {}) { const j = L.jogos[id]; if (j && j.casa && j.fora && !isNaN(new Date(j.ini))) o[id] = { ...j, id, esp: L.esp, liga: L.liga, ord: L.ord }; }
-    S.jogos = o; S.meta = { em: x.em }; abrirLink(); render(); liquidar();
+    for (const L of Object.values(x.ligas)) if (ESP[L.esp]) for (const id in L.jogos || {}) { const j = L.jogos[id]; if (j && j.casa && j.fora && !isNaN(new Date(j.ini))) o[id] = { ...j, id, esp: L.esp, liga: L.liga, ord: L.ord, sl: L.sl, ...(j.status === 'encerrado' || j.status === 'cancelado' ? {} : S.vivo[id]) }; }
+    S.jogos = o; S.meta = { em: x.em }; abrirLink(); render(); liquidar(); placaresAoVivo();
   } catch (e) { console.warn(e); }
 }
+// Placares na hora: o próprio site pergunta à fonte pelos jogos que já começaram, sem depender do robô
+S.vivo = {};
+const FONTE = 'https://site.api.espn.com/apis/site/v2/sports/', diaET = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replaceAll('-', ''), num = v => Math.trunc(Number(v) || 0);
+function lerFutebol(c) {
+  const T = {}; c.competitors.forEach(t => T[t.homeAway] = t); const a = T.home, b = T.away, st = c.status.type, n = st.name || '', ext = /AET|PEN|EXTRA/.test(n);
+  if (/CANCEL|ABANDON|FORFEIT/.test(n)) return { status: 'cancelado' }; if (/POSTPONED/.test(n)) return { status: 'agendado', adiado: true };
+  if (st.state === 'in') return { status: 'ao_vivo', gc: num(a.score), gf: num(b.score), min: c.status.displayClock || '' };
+  if (!(st.state === 'post' && st.completed)) return null;
+  const seg = d => d.clock?.value || 0, det = c.details || [], stats = {}; let G = [num(a.score), num(b.score)], gols = det.filter(d => d.scoringPlay && !d.shootout);
+  if (ext) { if (!gols.length) return G[0] || G[1] ? null : { status: 'encerrado', gc: 0, gf: 0, stats }; gols = gols.filter(g => seg(g) <= 5400); G = [a, b].map(t => gols.filter(g => g.team?.id === t.id).length); }
+  if (gols.length && gols.length === G[0] + G[1]) { const t = gols.reduce((x, y) => seg(y) < seg(x) ? y : x).team?.id; if (t === a.id || t === b.id) stats.primeiro = t === a.id ? 'c' : 'f'; }
+  const esc = [a, b].map(t => { const s = (t.statistics || []).find(x => x.name === 'wonCorners'); return s && /^[\d.]+$/.test(s.displayValue) ? num(s.displayValue) : null; });
+  if (!ext && !esc.includes(null) && esc[0] + esc[1]) stats.escanteios = esc; if (!ext && det.length) stats.cartoes = det.filter(d => d.yellowCard || d.redCard).length;
+  return { status: 'encerrado', gc: G[0], gf: G[1], stats };
+}
+const nomeT = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/ +/).filter(x => x.length > 1).sort().join(' ');
+function lerTenis(c, j) {
+  let [A1, B1] = c.competitors; if (nomeT(j.casa) === nomeT(B1.athlete?.displayName)) [A1, B1] = [B1, A1]; const L = [A1, B1].map(p => p.linescores || []), g = L.map(l => l.filter(s => s.winner).length), st = c.status.type, sets = L[0].map((s, i) => ({ a: num(s.value), b: num(L[1][i]?.value) }));
+  if (st.completed) return { status: 'encerrado', gc: g[0], gf: g[1], stats: { sets }, ...(Math.max(...g) < (j.alvo || 2) || /RETIRED|WALKOVER|FORFEIT/.test(st.name) ? { wo: true } : {}) };
+  return /CANCEL/.test(st.name) ? { status: 'cancelado' } : st.state === 'in' ? { status: 'ao_vivo', gc: g[0], gf: g[1], stats: { sets } } : null;
+}
+let vendo = false;
+async function placaresAoVivo() {
+  if (vendo || document.hidden || !S.meta) return; vendo = true;
+  try {
+    const J = Object.values(S.jogos).filter(j => { const h = (Date.now() - new Date(j.ini)) / 36e5; return j.esp !== 'mesa' && !j.semHora && h > -.2 && h < 96 && j.status !== 'encerrado' && j.status !== 'cancelado'; }), P = {};
+    for (const j of J) { const d = diaET(j.ini); if (j.esp === 'futebol') { if (j.sl && j.es) (P[`soccer/${j.sl}/scoreboard?dates=${d}&limit=300`] ||= []).push(j); } else for (const t of ['atp', 'wta']) (P[`tennis/${t}/scoreboard?dates=${d}&limit=200`] ||= []).push(j); }
+    const U = Object.keys(P).slice(0, 24); let mudou = false;
+    await Promise.all(U.map(async u => {
+      try {
+        const r = await fetch(FONTE + u); if (!r.ok) return; const E = (await r.json()).events || [];
+        const C = u.startsWith('soccer') ? E.map(e => [e.id, e.competitions[0]]) : E.flatMap(e => (e.groupings || []).filter(g => /singles/.test(g.grouping?.slug || '')).flatMap(g => (g.competitions || []).map(c => [c.id, c])));
+        for (const j of P[u]) {
+          const c = (C.find(x => j.es && x[0] === j.es) || (j.esp === 'tenis' && C.find(([, c]) => { const n = c.competitors.map(p => nomeT(p.athlete?.displayName)); return n.includes(nomeT(j.casa)) && n.includes(nomeT(j.fora)) && Math.abs(new Date(c.date) - new Date(j.ini)) < 108e6; })) || [])[1];
+          const x = c && (j.esp === 'futebol' ? lerFutebol(c) : lerTenis(c, j)); if (!x) continue;
+          S.vivo[j.id] = x; const v = S.jogos[j.id]; if (v && v.status !== 'encerrado' && JSON.stringify([v.status, v.gc, v.gf, v.min]) !== JSON.stringify([x.status, x.gc, x.gf, x.min])) { Object.assign(v, x); mudou = true; }
+        }
+      } catch (e) { console.warn(e); }
+    }));
+    if (mudou) { render(); liquidar(); }
+  } finally { vendo = false; }
+}
+setInterval(placaresAoVivo, 60000); document.addEventListener('visibilitychange', () => placaresAoVivo());
 async function ligar() {
   render(); S.ap1 = {}; S.ap2 = {}; const t = setTimeout(() => { if (!S.pronto) { S.erro = 'O banco de dados ainda não respondeu. Confira a internet; vai carregar sozinho quando voltar.'; render(); } }, 10000);
   buscarJogos(); setInterval(buscarJogos, 300000); db = abrirBanco(); if (!db) { clearTimeout(t); S.erro = 'O site está sendo preparado. Volte daqui a pouco.'; return render(); }

@@ -51,7 +51,7 @@ def futebol(d, log):
     for (slug, lid, nome, ordem), x in zip(LIGAS, R):
         ev = (x or {}).get('events') or []; log.append(f"{lid}: {'sem resposta' if x is None else len(ev)}")
         if not ev: continue
-        L = d['ligas'].setdefault(lid, {'esp': 'futebol', 'jogos': {}}); L.update(esp='futebol', liga=nome, ord=ordem); usados = set()
+        L = d['ligas'].setdefault(lid, {'esp': 'futebol', 'jogos': {}}); L.update(esp='futebol', liga=nome, ord=ordem, sl=slug); usados = set()
         por = {j.get('es'): i for i, j in L['jogos'].items() if j.get('es')}
         for e in ev:
             try:
@@ -149,12 +149,7 @@ def main():
             M = d['ligas'].setdefault(lid, L)
             for i, j in L['jogos'].items():
                 if j['status'] != 'agendado' or j.get('es') or i not in M['jogos']: M['jogos'][i] = j if M['jogos'].get(i, {}).get('status') != 'encerrado' else M['jogos'][i]
-    log = []
-    for u in (SITE + 'soccer/eng.1/scoreboard?dates=20261226&lang=pt&region=br', SITE + 'tennis/atp/scoreboard?dates=202612', SITE + 'soccer/all/scoreboard?dates=20261223&lang=pt&region=br&limit=500'):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Origin': 'https://mateus000077.github.io'}), timeout=25) as r: b = r.read(); log.append(f"CORS {r.headers.get('Access-Control-Allow-Origin')} {r.headers.get('Cache-Control')} {len(b)} {len(json.loads(b).get('events', []))}")
-        except Exception as er: log.append(f'CORS {er!r}')
-    futebol(d, log); tenis(d, log)
+    log = []; futebol(d, log); tenis(d, log)
     for L in d['ligas'].values():  # o mesmo jogo com nome diferente: some da lista, mas segue o resultado para pagar apostas antigas
         if L['esp'] != 'futebol': continue
         for i, j in L['jogos'].items():
