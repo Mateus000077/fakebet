@@ -98,21 +98,42 @@ function resolver(j, k) {
 const abertoAposta = j => j && j.status === 'agendado' && !j.adiado && (j.esp !== 'futebol' || j.m || j.p) && new Date(j.ini) > Date.now();
 const estado = j => j.status === 'encerrado' || j.status === 'cancelado' ? 'encerrados' : j.status === 'ao_vivo' || (new Date(j.ini) <= Date.now() && !j.semHora) ? 'vivo' : 'agendados';
 
+// Criar aposta: vários palpites no mesmo jogo. A odd sai da chance de tudo acontecer junto, não da multiplicação
+const tipoK = k => k[0] === 'n' || k[0] === 'p' || k[0] === 'l' ? null : k[0] === 'e' ? 'e' : k[0] === 'k' ? 'k' : 'g';
+const cacheComb = {};
+function chanceJunta(m, ks) {
+  const ch = JSON.stringify([m, ks]); if (ch in cacheComb) return cacheComb[ch]; const G = { g: [], e: [], k: [] }; for (const k of ks) { const t = tipoK(k); if (!t) return cacheComb[ch] = 0; G[t].push(k); }
+  const J = (gc, gf, stats = {}) => ({ esp: 'futebol', status: 'encerrado', gc, gf, stats }), ok = (j, l) => l.every(k => resolver(j, k) === 'g'); let p = 1;
+  if (G.g.length) p *= soma(matriz(...m.g), (a, b) => ok(J(a, b), G.g));
+  if (G.e.length) { const [x, y] = m.e || [5.3, 4.7]; let s = 0; for (let a = 0; a < 22; a++) for (let b = 0; b < 22; b++) if (ok(J(0, 0, { escanteios: [a, b] }), G.e)) s += poi(x, a) * poi(y, b); p *= s; }
+  if (G.k.length) { let s = 0; for (let c = 0; c < 20; c++) if (ok(J(0, 0, { cartoes: c }), G.k)) s += poi(m.k || 4.3, c); p *= s; }
+  return cacheComb[ch] = p;
+}
+const MARG = [1, .94, .92, .9, .88];
+const oddJunta = (m, ks, min = 1) => { const p = chanceJunta(m, ks); return p < .0008 ? 0 : Math.round(Math.max(min, 1.01, Math.min(1000, MARG[Math.min(ks.length, 4)] / p)) * 100) / 100; };
+const baseM = j => j.m ? { g: j.m.g, e: j.m.e, k: j.m.k } : { g: lambdas(j.p) };
+const doJogo = jid => S.bilhete.filter(s => s.j === jid).map(s => s.k);
 function togSel(jid, k) {
   const j = S.jogos[jid]; if (!abertoAposta(j)) return avisar('Esse jogo está fechado para apostas.', 'ruim');
-  const i = S.bilhete.findIndex(s => s.j === jid), mesmo = i >= 0 && S.bilhete[i].k === k;
-  if (i >= 0) S.bilhete.splice(i, 1);
-  if (!mesmo) { if (S.bilhete.length >= 20) return avisar('O bilhete aceita no máximo 20 seleções.', 'ruim'); S.bilhete.push({ j: jid, k }); }
-  render();
+  const i = S.bilhete.findIndex(s => s.j === jid && s.k === k); if (i >= 0) { S.bilhete.splice(i, 1); return render(); }
+  const nome = acha(j, k)?.m.nome, jun = j.esp === 'futebol' && tipoK(k);
+  S.bilhete = S.bilhete.filter(s => s.j !== jid || (jun && tipoK(s.k) && acha(j, s.k)?.m.nome !== nome));
+  if (S.bilhete.length >= 20) return avisar('O bilhete aceita no máximo 20 seleções.', 'ruim');
+  const ks = [...doJogo(jid), k]; if (ks.length > 1 && !oddJunta(baseM(j), ks)) return avisar('Esses palpites não podem acontecer juntos nesse jogo.', 'ruim');
+  S.bilhete.push({ j: jid, k }); render();
 }
 const linhasBilhete = () => S.bilhete.map(s => { const j = S.jogos[s.j], a = j && acha(j, s.k); return a && { ...s, jogo: j, m: a.m, o: a.o, ok: abertoAposta(j) }; }).filter(Boolean);
-const oddTotal = L => Math.round(L.reduce((p, l) => p * l.o.o, 1) * 100) / 100;
+// Junta as linhas por jogo: cada grupo tem uma odd só
+const grupos = L => { const g = new Map(); for (const l of L) g.has(l.j) ? g.get(l.j).push(l) : g.set(l.j, [l]); return [...g.values()].map(ls => ({ ls, j: ls[0].j, jogo: ls[0].jogo, odd: ls.length === 1 ? ls[0].o.o : oddJunta(baseM(ls[0].jogo), ls.map(l => l.k), Math.max(...ls.map(l => l.o.o))) })); };
+const oddTotal = L => Math.round(grupos(L).reduce((p, g) => p * g.odd, 1) * 100) / 100;
 async function apostar() {
   const L = linhasBilhete(), v = lerValor(S.valor); if (!L.length) return;
   if (L.some(l => !l.ok)) throw new Error('Um dos jogos já fechou para apostas. Tire ele do bilhete.');
   if (v < 100) throw new Error('A aposta mínima é R$ 1,00 fake.');
-  const o = oddTotal(L); await debitar(S.eu, v, c => ({ apostado: c.apostado + v }));
-  await db.collection('apostas').add({ st: 'pendente', conta: S.eu, valor: v, odd: o, ret: Math.round(v * o), em: Date.now(), sels: L.map(l => ({ j: l.j, k: l.k, n: l.o.n, m: l.m.nome, o: l.o.o, jogo: `${l.jogo.casa} × ${l.jogo.fora}`, esp: l.jogo.esp, liga: l.jogo.liga })) });
+  const o = oddTotal(L), G = grupos(L), comb = {}; if (G.some(g => !g.odd)) throw new Error('Há palpites do mesmo jogo que não podem acontecer juntos.');
+  for (const g of G) if (g.ls.length > 1) comb[g.j] = { o: g.odd, m: baseM(g.jogo) };
+  await debitar(S.eu, v, c => ({ apostado: c.apostado + v }));
+  await db.collection('apostas').add({ st: 'pendente', conta: S.eu, valor: v, odd: o, ret: Math.round(v * o), em: Date.now(), ...(Object.keys(comb).length ? { comb } : {}), sels: G.flatMap(g => g.ls).map((l, i, A) => ({ j: l.j, k: l.k, n: l.o.n, m: l.m.nome, o: comb[l.j] ? A[i - 1]?.j === l.j ? 1 : comb[l.j].o : l.o.o, ...(comb[l.j] ? { oi: l.o.o } : {}), jogo: `${l.jogo.casa} × ${l.jogo.fora}`, esp: l.jogo.esp, liga: l.jogo.liga })) });
   S.bilhete = []; S.veio = ''; avisar(`Aposta de ${real(v)} fake feita! Retorno potencial: ${real(Math.round(v * o))}.`);
 }
 let liquidando = false, denovo = false;
@@ -122,7 +143,9 @@ async function liquidar() {
     for (const b of Object.values(S.apostas)) {
       if (b.st !== 'pendente') continue; const rs = b.sels.map(s => resolver(S.jogos[s.j], s.k));
       const perdeu = rs.includes('p'); if (!perdeu && rs.includes(null)) continue;
-      const o = b.sels.reduce((p, s, i) => rs[i] === 'g' ? p * s.o : p, 1), pago = perdeu ? 0 : Math.round(b.valor * o), st = perdeu ? 'perdido' : rs.every(r => r === 'v') ? 'anulado' : 'ganho';
+      let o = b.sels.reduce((p, s, i) => rs[i] === 'g' && !b.comb?.[s.j] ? p * s.o : p, 1);
+      for (const id in b.comb || {}) { const S1 = b.sels.map((s, i) => [s, rs[i]]).filter(([s]) => s.j === id), bons = S1.filter(x => x[1] === 'g').map(x => x[0]); if (bons.length === S1.length) o *= b.comb[id].o; else if (bons.length === 1) o *= bons[0].oi; else if (bons.length) o *= oddJunta(b.comb[id].m, bons.map(s => s.k), Math.max(...bons.map(s => s.oi))) || 1; }
+      const pago = perdeu ? 0 : Math.round(b.valor * o), st = perdeu ? 'perdido' : rs.every(r => r === 'v') ? 'anulado' : 'ganho';
       let fiz = false; await mexer('apostas/' + b.id, x => { fiz = false; if (x.st !== 'pendente') return null; fiz = true; return { st, pago, fim: Date.now(), sels: x.sels.map((s, i) => ({ ...s, r: rs[i] || '' })) }; });
       b.st = st; if (fiz) await creditar(b.conta, pago, c => ({ retornado: c.retornado + pago, ganhos: c.ganhos + (st === 'ganho' ? 1 : 0), perdidos: c.perdidos + (st === 'perdido' ? 1 : 0) }));
     }
@@ -143,8 +166,8 @@ function lerLink() {
   S.pend = s.length ? { s, v: (q.get('v') || '').slice(0, 24), de: (q.get('de') || '').slice(0, 20) } : null; history.replaceState(null, '', location.pathname + location.search);
 }
 function abrirLink() {
-  const p = S.pend; if (!p || !S.eu || !Object.keys(S.jogos).length) return; S.pend = null; const vistos = new Set();
-  const ok = p.s.filter(s => { const j = S.jogos[s.j]; return j && !vistos.has(s.j) && abertoAposta(j) && acha(j, s.k) && vistos.add(s.j); }), fora = p.s.length - ok.length;
+  const p = S.pend; if (!p || !S.eu || !Object.keys(S.jogos).length) return; S.pend = null; const vistos = {};
+  const ok = p.s.filter(s => { const j = S.jogos[s.j]; if (!j || !abertoAposta(j) || !acha(j, s.k)) return false; const v = vistos[s.j] ||= []; if (v.includes(s.k) || v.length && (j.esp !== 'futebol' || !oddJunta(baseM(j), [...v, s.k]))) return false; v.push(s.k); return true; }), fora = p.s.length - ok.length;
   S.bilhete = ok; if (lerValor(p.v)) S.valor = p.v; S.aba = 'bilhete'; S.veio = `${p.de ? 'Bilhete de ' + esc(p.de) : 'Bilhete recebido'}, com as odds de agora.${fora ? ` ${fora === 1 ? '1 seleção saiu porque o jogo já fechou' : fora + ' seleções saíram porque os jogos já fecharam'}.` : ''}`;
   if (!ok.length) { S.veio = ''; avisar('Os jogos desse bilhete já fecharam para apostas.', 'ruim'); } render();
 }
@@ -153,14 +176,15 @@ addEventListener('hashchange', () => { lerLink(); abrirLink(); render(); }); ler
 // Telas
 const sigla = n => { const p = n.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(x => x.length > 2 || /^[A-Z]{2}$/.test(x)); return ((p[0] || n)[0] + (p[1] ? p[1][0] : '')).toUpperCase(); };
 function cardJogo(j) {
-  const M = mercados(j), ab = abertoAposta(j), sel = S.bilhete.find(s => s.j === j.id), open = S.abertos[j.id], es = estado(j);
-  const op = o => `<button class="odd ${sel && sel.k === o.k ? 'on' : ''}" ${ab ? '' : 'disabled'} data-a="sel" data-v="${esc(j.id)}" data-k="${esc(o.k)}"><b>${esc(o.n)}</b><i>${num2(o.o)}</i></button>`;
+  const M = mercados(j), ab = abertoAposta(j), ks = doJogo(j.id), open = S.abertos[j.id], es = estado(j);
+  const op = o => `<button class="odd ${ks.includes(o.k) ? 'on' : ''}" ${ab ? '' : 'disabled'} data-a="sel" data-v="${esc(j.id)}" data-k="${esc(o.k)}"><b>${esc(o.n)}</b><i>${num2(o.o)}</i></button>`;
   const grade = m => `<div class="odds c${m.cols}">${m.ops.map(op).join('')}</div>`, pl = es !== 'agendados' && Number.isFinite(j.gc);
   const sets = j.stats?.sets && Array.isArray(j.stats.sets) ? `<div class="mono sets">${j.stats.sets.map(s => esc((s.a ?? s[0]) + '-' + (s.b ?? s[1]))).join('  ')}</div>` : '';
   const qd = j.semHora ? dataHora(j.ini, { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '') + ' · horário a definir' : dataHora(j.ini, { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '') + ' · ' + dataHora(j.ini, { hour: '2-digit', minute: '2-digit' });
   return `<article class="jogo"><div class="mono quando">${qd}${es === 'vivo' ? `<span class="tag vivo">● AO VIVO ${esc(j.min || '')}</span>` : es === 'encerrados' ? `<span class="tag">${j.status === 'cancelado' ? 'CANCELADO' : 'ENCERRADO'}</span>` : j.adiado ? '<span class="tag">ADIADO</span>' : ''}</div>
   ${[[j.casa, j.gc], [j.fora, j.gf]].map(([n, g]) => `<div class="time"><span class="esc">${esc(sigla(n))}</span><b>${esc(n)}</b>${pl ? `<i class="gol">${esc(g)}</i>` : ''}</div>`).join('')}${sets}
   ${!M.length ? es === 'agendados' ? '<p class="semod">🔒 Odds deste jogo em cálculo. Elas aparecem aqui sozinhas.</p>' : '' : `${grade(M[0])}<button class="link" data-a="abrir" data-v="${esc(j.id)}">${open ? 'Fechar mercados' + IC.cima : 'Todos os mercados' + IC.baixo}</button>
+  ${ks.length ? `<div class="cria"><span><b>${ks.length === 1 ? '1 palpite neste jogo' : `Criar aposta · ${ks.length} palpites`}</b><small>${ks.length === 1 && j.esp === 'futebol' ? 'Toque em outros mercados para juntar.' : ks.map(k => esc(acha(j, k)?.o.n || '')).join(' + ')}</small></span><i class="mono">${num2(ks.length === 1 ? acha(j, ks[0])?.o.o || 1 : oddJunta(baseM(j), ks, Math.max(...ks.map(k => acha(j, k)?.o.o || 1))))}</i></div>` : ''}
   ${open ? `<div class="mercs">${M.slice(1).map(m => `<h4>${esc(m.nome)}</h4>${grade(m)}`).join('')}<p class="mini">${j.m ? `Gols esperados no cálculo: ${esc(j.casa)} ${num2(j.m.g[0])} × ${num2(j.m.g[1])} ${esc(j.fora)}.` : ''} Vale o placar do tempo normal. Se a estatística de um mercado não vier no resultado, a seleção é anulada (odd 1,00).</p></div>` : ''}`}</article>`;
 }
 function telaEsporte(e) {
@@ -182,7 +206,7 @@ function painelBilhete() {
   const L = linhasBilhete(), v = lerValor(S.valor), o = oddTotal(L), sal = eu().saldo;
   if (!L.length) return `<div class="painel bil"><h3>${IC.bilhete} Bilhete</h3><p class="trac">Toque numa odd para adicionar ao bilhete.</p></div>`;
   return `<div class="painel bil"><h3>${IC.bilhete} Bilhete <span class="n">${L.length}</span><button class="limpar" data-a="limparBil">${IC.lixo} Limpar</button></h3>${S.veio ? `<p class="veio">🎟️ ${S.veio}</p>` : ''}
-  ${L.map(l => `<div class="sel ${l.ok ? '' : 'fech'}"><div><b>${esc(l.o.n)}</b><em>${ESP[l.jogo.esp].e} ${ESP[l.jogo.esp].n} · ${esc(l.jogo.liga)}</em><small>${esc(l.m.nome)} · ${esc(l.jogo.casa)} × ${esc(l.jogo.fora)}${l.ok ? '' : l.jogo.status === 'agendado' && new Date(l.jogo.ini) > Date.now() ? ' · sem odds no momento' : ' · já começou'}</small></div><i>${num2(l.o.o)}</i><button aria-label="Tirar do bilhete" data-a="sel" data-v="${esc(l.j)}" data-k="${esc(l.k)}">${IC.x}</button></div>`).join('')}
+  ${grupos(L).map(g => { const um = g.ls.length === 1; const lin = l => `<div class="sel ${l.ok ? '' : 'fech'}"><div><b>${esc(l.o.n)}</b>${um ? `<em>${ESP[l.jogo.esp].e} ${ESP[l.jogo.esp].n} · ${esc(l.jogo.liga)}</em>` : ''}<small>${esc(l.m.nome)}${um ? ` · ${esc(l.jogo.casa)} × ${esc(l.jogo.fora)}` : ''}${l.ok ? '' : l.jogo.status === 'agendado' && new Date(l.jogo.ini) > Date.now() ? ' · sem odds no momento' : ' · já começou'}</small></div><i>${um ? num2(l.o.o) : ''}</i><button aria-label="Tirar do bilhete" data-a="sel" data-v="${esc(l.j)}" data-k="${esc(l.k)}">${IC.x}</button></div>`; return um ? lin(g.ls[0]) : `<div class="gcria"><header><span><b>Criar aposta</b><small>${esc(g.jogo.casa)} × ${esc(g.jogo.fora)} · ${esc(g.jogo.liga)}</small></span><i class="mono">${num2(g.odd)}</i></header>${g.ls.map(lin).join('')}</div>`; }).join('')}
   <label class="rot" for="valor">Valor da aposta fake (R$)</label><input id="valor" class="cx" data-i="valor" inputmode="decimal" value="${esc(S.valor)}">
   <div class="chips">${[5, 10, 25, 50].map(n => `<button class="chip mono" data-a="valor" data-v="${n}">R$ ${n}</button>`).join('')}<button class="chip" data-a="valor" data-v="${(sal / 100).toFixed(2).replace('.', ',')}">Tudo (${real(sal)})</button></div>
   <dl class="res"><div><dt>Odd total</dt><dd class="vd">${num2(o)}</dd></div><div><dt>Retorno potencial</dt><dd>${real(Math.round(v * o))}</dd></div><div><dt>Lucro potencial</dt><dd class="vd">${real(Math.round(v * o) - v)}</dd></div></dl>
@@ -194,5 +218,5 @@ function telaMeus() {
   return `<div class="tit">${av(c, 'm')}<div><h2>Meus bilhetes</h2><p>Bilhetes de ${esc(c.nome)} · ${pos}º de ${ranking().length} no ranking</p></div></div>
   <div class="kpis ${[c.saldo, c.apostado, c.retornado, lp].some(v => real(v).length > 15) ? 'largo' : ''}">${[['Saldo atual', real(c.saldo), 'vd'], ['Total apostado', real(c.apostado)], ['Total retornado', real(c.retornado)], ['Lucro/prejuízo', real(lp), lp < 0 ? 'vm' : ''], ['Bilhetes ganhos', c.ganhos, 'vd'], ['Bilhetes perdidos', c.perdidos, 'vm']].map(([a, b, k]) => `<div><small>${a}</small>${cabe(String(b), 17, k || '')}</div>`).join('')}</div>
   <p class="mono fraco">Recargas da banca: ${c.recargas} × R$ 100,00 fake</p>
-  ${B.map(b => `<article class="bilh ${b.st}"><header><span class="mono fraco">${quando(b.em)}</span><span class="tag ${b.st}">${N[b.st]}</span></header>${b.sels.map(s => `<div class="lin"><span>${R[s.r] || '⏳'} <b>${esc(s.n)}</b><small>${esc(s.m)} · ${esc(s.jogo)} · ${esc(s.liga)}</small></span><i class="mono">${num2(s.o)}</i></div>`).join('')}<footer class="mono"><span>Aposta ${real(b.valor)}</span><span>Odd ${num2(b.odd)}</span><b class="vd">${b.st === 'pendente' ? 'Retorno ' + real(b.ret) : 'Pago ' + real(b.pago || 0)}</b>${b.st === 'pendente' ? `<button class="compb peq2" data-a="compa" data-v="${esc(b.id)}">${IC.comp} Mandar link</button>` : ''}</footer></article>`).join('') || '<p class="nada">Nenhum bilhete ainda. Escolha uma odd nos jogos para começar.</p>'}`;
+  ${B.map(b => `<article class="bilh ${b.st}"><header><span class="mono fraco">${quando(b.em)}</span><span class="tag ${b.st}">${N[b.st]}</span></header>${b.sels.map(s => `<div class="lin"><span>${R[s.r] || '⏳'} <b>${esc(s.n)}</b><small>${esc(s.m)} · ${esc(s.jogo)} · ${esc(s.liga)}</small></span><i class="mono">${b.comb?.[s.j] ? '' : num2(s.o)}</i></div>`).join('')}${Object.entries(b.comb || {}).map(([id, c]) => `<div class="lin"><span><b>Criar aposta</b><small>${esc(b.sels.find(s => s.j === id)?.jogo || '')} · ${b.sels.filter(s => s.j === id).length} palpites juntos</small></span><i class="mono">${num2(c.o)}</i></div>`).join('')}<footer class="mono"><span>Aposta ${real(b.valor)}</span><span>Odd ${num2(b.odd)}</span><b class="vd">${b.st === 'pendente' ? 'Retorno ' + real(b.ret) : 'Pago ' + real(b.pago || 0)}</b>${b.st === 'pendente' ? `<button class="compb peq2" data-a="compa" data-v="${esc(b.id)}">${IC.comp} Mandar link</button>` : ''}</footer></article>`).join('') || '<p class="nada">Nenhum bilhete ainda. Escolha uma odd nos jogos para começar.</p>'}`;
 }
