@@ -1688,7 +1688,21 @@
       68,
       32
      ],
-     "status": "agendado"
+     "status": "encerrado",
+     "gc": 2,
+     "gf": 0,
+     "stats": {
+      "sets": [
+       {
+        "a": 6,
+        "b": 3
+       },
+       {
+        "a": 6,
+        "b": 1
+       }
+      ]
+     }
     },
     "sr-78076060": {
      "casa": "Iga Swiatek",
