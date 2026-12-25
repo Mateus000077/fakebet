@@ -139,7 +139,7 @@ const A = {
   tfpara: v => TF.para = v, tflimpa: () => TF.valor = '', tfficha: v => TF.valor = ((lerValor(TF.valor) + v * 100) / 100).toFixed(2).replace('.', ','), tfenvia: () => seguro(transferir),
   bac: apostarBac, ficha: v => { BB.ficha = +v; bacTick(); }, bacmenu: () => { BB.menu = !BB.menu; bacTick(); }, bachist: () => { BB.hist = true; BB.menu = false; bacTick(); }, bacexc: () => { BB.confirma = true; BB.menu = false; bacTick(); }, bacexc2: () => seguro(excluirRodadas), bacfecha: () => { BB.hist = BB.confirma = false; bacTick(); },
   trregras: () => TR.regras = !TR.regras, trajuda: () => TR.ajuda = !TR.ajuda, trnovo: () => TR.criando = true, trcancela: () => TR.criando = false, trn: v => TR.n = +v, trd: v => TR.d = v, trv: v => TR.valor = v, trcriar: () => seguro(criarMesa), trentra: (v, k) => seguro(() => entrarMesa(v, +k)), trmesa: v => TR.mesa = v, trlobby: () => { TR.mesa = null; TR.saindo = false; }, trsaindo: () => TR.saindo = true, trficar: () => TR.saindo = false, trsai: v => seguro(() => sairMesa(v)), trjoga: (v, k) => seguro(() => jogarCarta(v, k)), trpede: v => seguro(() => pedir(v)), trsim: v => seguro(() => responder(v, true)), trnao: v => seguro(() => responder(v, false)),
-  menu: () => S.menu = !S.menu, ...A_ROL, ...A_AV, ...A_MN, ...A_ES
+  menu: () => S.menu = !S.menu, ...A_ROL, ...A_AV, ...A_MN, ...A_ES, ...A_CV
 };
 const campos = { busca: v => S.busca = v, valor: v => S.valor = v, tfvalor: v => TF.valor = v, trvalor: v => TR.valor = v, ...C_AV, ...C_MN};
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.k); desenhar(); });
@@ -181,7 +181,7 @@ async function acertarTigre() { const k = 'fb_tg_' + S.eu; try { const x = Math.
 // Ao entrar: paga o que ficou aberto de uma visita anterior
 async function entrou() {
   sinal(true); MN.quem = AV.quem = null; recuperarAv(); recuperarE(); acertarTigre(); devolverPenaltis();
-  soMeu.splice(0).forEach(f => f()); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
+  soMeu.splice(0).forEach(f => f()); ligarConvites(); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
   for (const nome of ['bacap', 'rolap']) try { const s = await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get(); s.docs.forEach(d => { S[nome][d.id] ||= { ...d.data(), id: d.id }; }); } catch (e) { console.warn(e); }
 }
 // Jogos, placares e odds: um robô do GitHub atualiza o ramo "dados" uma vez por semana (e quando mandam rodar)
