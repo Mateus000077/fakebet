@@ -46,10 +46,11 @@ const AVATARES = ['⚽', '🔥', '🦁', '🐺', '🚀', '👑', '💎', '🎯',
 const CORES = ['#a3e635', '#facc15', '#22d3ee', '#f472b6', '#a78bfa', '#fb923c', '#fb7185', '#2dd4bf'];
 
 // Estado
-const S = { contas: {}, jogos: {}, apostas: {}, transf: [], mesas: {}, salas: {}, bacap: {}, bacrod: {}, rolap: {}, rolrod: {}, menu: false, meta: null, eu: null, aba: 'futebol', auth: 'criar', avisos: [], pronto: false, erro: '', leitura: false,
+const S = { contas: {}, fora: {}, excl: '', jogos: {}, apostas: {}, transf: [], mesas: {}, salas: {}, bacap: {}, bacrod: {}, rolap: {}, rolrod: {}, menu: false, meta: null, eu: null, aba: 'futebol', auth: 'criar', avisos: [], pronto: false, erro: '', leitura: false,
   form: { avatar: '⚽', cor: CORES[0] }, bilhete: [], valor: '10', filtro: 'todos', liga: '', busca: '', abertos: {}, ocupado: false };
 let db = null;
 const eu = () => S.contas[S.eu];
+const contaDe = s => S.contas[s] && slug(S.contas[s].nome) === s ? S.contas[s] : Object.values(S.contas).find(c => slug(c.nome) === s) || S.contas[s]; // nome reaproveitado de conta excluída ganha outro código
 const visiveis = () => Object.values(S.contas).filter(c => !c.adm);
 const nomePub = c => c?.adm ? 'Convidado' : c?.nome || '?';
 const avPub = c => c?.adm ? { avatar: '🎩', cor: '#94a3b8' } : c;
@@ -95,9 +96,9 @@ async function resumo(senha, sal) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 async function criarConta() {
-  const f = S.form, nome = (f.nome || '').trim().replace(/\s+/g, ' '), id = slug(nome);
+  const f = S.form, nome = (f.nome || '').trim().replace(/\s+/g, ' '), s0 = slug(nome), id = S.fora[s0] ? s0 + '-' + novoId().slice(-6) : s0;
   if (nome.length < 2 || nome.length > 20 || !id) throw new Error('Escolha um nome de 2 a 20 letras.');
-  if (S.contas[id]) throw new Error('Esse nome já existe. Escolha outro ou entre na conta.');
+  if (contaDe(s0)) throw new Error('Esse nome já existe. Escolha outro ou entre na conta.');
   if (visiveis().length >= 50) throw new Error('As 50 vagas já foram preenchidas.');
   if ((f.senha || '').length < 3) throw new Error('A senha precisa ter pelo menos 3 caracteres.');
   if (f.senha !== f.senha2) throw new Error('As duas senhas não são iguais.');
@@ -106,12 +107,13 @@ async function criarConta() {
   if (!(await criarSe('contas/' + id, c)).novo) throw new Error('Esse nome acabou de ser usado. Escolha outro.'); S.contas[id] = { id, ...c }; abrirConta(id, `Conta criada, ${nome}! Sua banca fake é ${real(10000)}.`);
 }
 async function entrar() {
-  const f = S.form, c = S.contas[slug(f.nome || '')];
+  const f = S.form, s0 = slug(f.nome || ''), c = contaDe(s0);
+  if (!c && S.fora[s0]) throw new Error('Essa conta foi excluída pelo administrador.');
   if (!c) throw new Error('Não achei essa conta. Confira o nome ou crie uma.');
   if (await resumo(f.senha || '', c.sal) !== c.senha) throw new Error('Senha errada. Contas antigas começam com 123.');
   abrirConta(c.id, `Bem-vindo de volta, ${c.nome}! Sua banca fake é ${real(c.saldo)}.`);
 }
-function abrirConta(id, msg) { S.eu = id; entrou(); S.aba = 'futebol'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.veio = ''; avisar(msg); abrirLink(); }
+function abrirConta(id, msg) { S.eu = id; S.excl = ''; entrou(); S.aba = 'futebol'; S.form = { avatar: '⚽', cor: CORES[0] }; S.bilhete = []; S.veio = ''; avisar(msg); abrirLink(); }
 async function trocarSenha() {
   const f = S.form, c = eu();
   if (await resumo(f.atual || '', c.sal) !== c.senha) throw new Error('A senha atual está errada.');
