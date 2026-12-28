@@ -3,8 +3,8 @@ const FICHAS = [[1, '1', '#d4d9de', '#111'], [5, '5', '#dc4a41'], [10, '10', '#3
 const PAGA = t => t === 2 || t === 12 ? 88 : t === 3 || t === 11 ? 25 : t === 4 || t === 10 ? 10 : t === 5 || t === 9 ? 6 : 4;
 const AREA = { j: 'Jogador', b: 'Banca', e: 'Empate' };
 const BB = { ficha: 10, menu: false, hist: false, confirma: false, pend: { j: 0, b: 0, e: 0 }, rod: 0, abrindo: 0 };
-const rodadaAgora = () => Math.floor(Date.now() / 30000);
-const segundo = () => (Date.now() % 30000) / 1000;
+const rodadaAgora = () => Math.floor(agora() / 30000);
+const segundo = () => (agora() % 30000) / 1000;
 const horaRod = r => dataHora(r * 30000, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const apRod = r => Object.values(S.bacap).filter(a => a.r === r);
 const oculto = a => a.conta !== S.eu && S.contas[a.conta]?.adm;
@@ -13,6 +13,7 @@ const totAp = a => (a?.j || 0) + (a?.b || 0) + (a?.e || 0);
 function apostarBac(area) {
   const r = rodadaAgora(), v = BB.ficha * 100, id = r + '_' + S.eu;
   if (S.leitura) return avisar('Você só pode ver. Peça ao dono permissão de edição para jogar.', 'ruim');
+  if (!RL.certo) return bacAviso('Acertando a hora com o servidor. Tente de novo em um instante.');
   if (segundo() >= 16.5) return bacAviso('Apostas fechadas. Espere a próxima rodada.');
   if (BB.rod !== r) { BB.rod = r; BB.pend = { j: 0, b: 0, e: 0 }; }
  
@@ -39,8 +40,8 @@ const pagando = new Set();
 async function pagarBac() {
   if (S.leitura || !S.eu) return;
   for (const a of Object.values(S.bacap)) {
-    if (a.pago !== undefined || pagando.has(a.id)) continue; const agora = rodadaAgora(); if (a.r > agora || (a.r === agora && segundo() < 21)) continue;
-    const rod = S.bacrod[a.r]; if (!rod) { if (a.r < agora || segundo() > 18) sortearBac(a.r); continue; }
+    if (a.pago !== undefined || pagando.has(a.id)) continue; const ra = rodadaAgora(); if (a.r > ra || (a.r === ra && segundo() < 21)) continue;
+    const rod = S.bacrod[a.r]; if (!rod) { if (a.r < ra || segundo() > 18) sortearBac(a.r); continue; }
     pagando.add(a.id); const g = ganhoBac(a, rod.d);
     try { let fiz = false; await mexer('bacap/' + a.id, x => { fiz = false; if (x.pago !== undefined) return null; fiz = true; return { pago: g, ab: false }; }); a.pago = g; if (fiz && g) await creditar(a.conta, g); } catch (e) { console.warn(e); pagando.delete(a.id); }
   }
@@ -78,7 +79,7 @@ function bacTick() {
   setT('bn', String(Math.ceil(abre ? 17 - s : 30 - s))); setT('bf', abre ? `Apostas: ${Math.ceil(17 - s)}s` : rola ? 'Rolando...' : `Próxima: ${Math.ceil(30 - s)}s`);
   const c = $('#bc'); c.style.strokeDashoffset = abre ? 100 - (17 - s) / 17 * 100 : 100 - (30 - s) / 13 * 100; c.style.stroke = abre ? '#fff' : '#facc15';
   setT('bs', realC(saldoVivo() - totAp(p))); setT('bs2', real(saldoVivo() - totAp(p))); setT('bh', '# ' + horaRod(r));
-  for (let i = 0; i < 4; i++) { const e = $('#d' + i); e.classList.toggle('fora', abre); e.classList.toggle('rola', rola); setH('d' + i, dado(mostra ? rod.d[i] : rola ? 1 + (Math.floor(Date.now() / 110) + i * 2) % 6 : 0)); }
+  for (let i = 0; i < 4; i++) { const e = $('#d' + i); e.classList.toggle('fora', abre); e.classList.toggle('rola', rola); setH('d' + i, dado(mostra ? rod.d[i] : rola ? 1 + (Math.floor(agora() / 110) + i * 2) % 6 : 0)); }
   const face = (a, b) => abre ? '' : `<span class="faces ${mostra ? '' : 'q'}"><i>${dado(mostra ? a : 0)}</i><i>${dado(mostra ? b : 0)}</i></span><strong>${mostra ? a + b : '?'}</strong>`;
   setH('rj', face(rod?.d?.[0], rod?.d?.[1])); setH('rb', face(rod?.d?.[2], rod?.d?.[3]));
   for (const k of ['j', 'b', 'e']) { const L = ap.filter(a => a.conta !== S.eu && !oculto(a) && a[k]).map(a => ({ n: a.nome, a, v: a[k] })); if (m(k)) L.unshift({ n: eu().nome, a: eu(), v: m(k) }); setH('a' + k, L.slice(0, 4).map(x => `<span class="ap">${av(x.a, 'p')}${fichaDe(x.v)}<small>${esc(x.n)}</small></span>`).join('')); }

@@ -9,12 +9,17 @@ const sorteio = () => { const a = new Uint32Array(2); crypto.getRandomValues(a);
 const novoPainel = () => ({ v: 1000, modo: 'manual', saqueAuto: false, alvo: '2,00', ap: null, rod: 0, pede: false, cfg: false, esc: 10, perda: '', ganho: '', unico: '', ini: 0, ult: 0 });
 const AV = { r: null, P: [novoPainel(), novoPainel()], dois: true, aba: 'todas', bets: {}, ant: {}, chat: [], txt: '', som: true, msg: [], ajuda: false, menu: false, histAb: false };
 const fimAv = r => r.ini + tAv(r.x);
-const faseAv = (r, ag = Date.now()) => !r ? 'nada' : ag < r.ini ? 'espera' : ag < fimAv(r) ? 'voo' : 'fim';
+const faseAv = (r, ag = agora()) => !r ? 'nada' : ag < r.ini ? 'espera' : ag < fimAv(r) ? 'voo' : 'fim';
 const minhasAv = (nova) => { const k = 'fb_av_' + S.eu; let L = []; try { L = JSON.parse(localStorage.getItem(k)) || []; } catch { } if (nova) { L.unshift(nova); L = L.slice(0, 60); try { localStorage.setItem(k, JSON.stringify(L)); } catch { } AV.minhas = L; } return L; };
 let avCtx; function avSom(t) { if (!AV.som || S.aba !== 'aviao') return; try { avCtx ||= new AudioContext(); const o = avCtx.createOscillator(), g = avCtx.createGain(), n = avCtx.currentTime, [a, b, d, tp] = { sobe: [180, 420, .7, 'sawtooth'], foi: [420, 70, .6, 'sawtooth'], saque: [660, 1320, .25, 'triangle'], toque: [520, 520, .06, 'triangle'] }[t]; o.type = tp; o.frequency.setValueAtTime(a, n); o.frequency.exponentialRampToValueAtTime(b, n + d); g.gain.setValueAtTime(.05, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(avCtx.destination); o.start(); o.stop(n + d); } catch { } }
 
+// A mesa mudou para salas/aviao2 em 28/12/2026: quem ficou com o site aberto na versão antiga, que usava o relógio do celular, precisa atualizar a página para jogar
+async function novaMesaAv() {
+  const v = (await db.doc('salas/aviao').get()).data() || {}; await criarSe('salas/aviao2', { st: 'aviao2', n: (v.n || 1000) + 1, ini: agora() + AVESP, x: sorteio(), hist: v.hist || [], top: v.top || [] });
+  await mexer('salas/aviao', d => d.st === 'aviao' ? { st: 'antiga' } : null);
+}
 function ligarAviao() {
-  ouvir(db.collection('salas').where('st', '==', 'aviao').limit(1), s => { const d = s.docs[0]; if (d) chegouRodada(d.data()); else criarSe('salas/aviao', { st: 'aviao', n: 1001, ini: Date.now() + AVESP, x: sorteio(), hist: [], top: [] }).catch(e => console.warn(e)); });
+  ouvir(db.collection('salas').where('st', '==', 'aviao2').limit(1), s => { const d = s.docs[0]; if (d) chegouRodada(d.data()); else novaMesaAv().catch(e => console.warn(e)); });
 }
 function chegouRodada(r) {
   const nova = AV.r?.n !== r.n; AV.r = r; if (!nova) return; AV.ant = AV.bets; AV.bets = {}; AV.voou = false; AV.parar?.();
@@ -26,42 +31,42 @@ const alvoDe = P => { const n = Math.round(parseFloat(String(P.alvo).replace(','
 
 // Aposta, cancela, saca
 async function apostarAv(p) {
-  const P = AV.P[p], r = AV.r; if (P.ap && P.ap.st !== 'fila') return; if (P.v < 100) return avisoAv('A aposta mínima é R$ 1,00.', 'ruim'); if (P.v > saldoVivo()) { P.ap = null; P.rod = 0; return avisoAv('Saldo fake insuficiente.', 'ruim'); }
-  if (faseAv(r) !== 'espera' || r.ini - Date.now() < 500) { P.ap = { st: 'fila' }; return; }
+  const P = AV.P[p], r = AV.r; if (P.ap && P.ap.st !== 'fila') return; if (!RL.certo) return P.ap ? 0 : avisoAv('Acertando a hora com o servidor. Tente de novo em um instante.', 'ruim'); if (P.v < 100) return avisoAv('A aposta mínima é R$ 1,00.', 'ruim'); if (P.v > saldoVivo()) { P.ap = null; P.rod = 0; return avisoAv('Saldo fake insuficiente.', 'ruim'); }
+  if (faseAv(r) !== 'espera' || r.ini - agora() < 500) { P.ap = { st: 'fila' }; return; }
   const c = eu(), ap = P.ap = { st: 'indo', n: r.n, x: r.x, ini: r.ini, v: P.v, alvo: P.saqueAuto ? alvoDe(P) : 0, id: idAv(r.n, p), dono: S.eu }; avSom('toque'); regAp(ap.id, 'aviao', ap.v, ap.alvo ? `Saque automático em ${fx(ap.alvo)}` : 'Saque manual', ap.id, ap.n);
   try { await mover(ap.v); const d = { st: 'av', av: true, n: ap.n, x: ap.x, ini: ap.ini, conta: c.id, nome: nomePub(c), avatar: avPub(c).avatar, cor: avPub(c).cor, v: ap.v, alvo: ap.alvo, p }; AV.bets[ap.id.slice(6)] = { ...d, id: ap.id.slice(6) }; await db.doc(ap.id).set(d); ap.st = 'ok'; }
   catch (e) { tiraAp(ap.id); if (P.ap === ap) P.ap = null; P.rod = 0; delete AV.bets[ap.id.slice(6)]; avisoAv(e.code ? 'Não deu para salvar a aposta.' : e.message, 'ruim'); }
 }
 async function cancelarAv(p) {
-  const P = AV.P[p], ap = P.ap; P.rod = 0; if (!ap) return; if (ap.st === 'fila') { P.ap = null; return; } if (ap.st !== 'ok' || Date.now() > ap.ini - 250) return; ap.st = 'cancel';
+  const P = AV.P[p], ap = P.ap; P.rod = 0; if (!ap) return; if (ap.st === 'fila') { P.ap = null; return; } if (ap.st !== 'ok' || agora() > ap.ini - 250) return; ap.st = 'cancel';
   try { let ok; await mexer(ap.id, x => { ok = false; if (x.pago !== undefined) return null; ok = true; return { pago: x.v, cancel: true, av: false }; }); delete AV.bets[ap.id.slice(6)]; if (ok) { tiraAp(ap.id); await mover(-ap.v); } } catch (e) { console.warn(e); } if (P.ap === ap) P.ap = null;
 }
 async function sacarAv(p, m) {
   const P = AV.P[p], ap = P.ap; if (!ap || ap.m || (ap.st !== 'ok' && ap.st !== 'indo')) return; ap.m = m; const g = Math.floor(ap.v * m / 100); ap.g = g; if (ap.dono === S.eu) fimAp(ap.id, g, `Sacou em ${fx(m)}`); avisoAv(`Você sacou em ${fx(m)} e ganhou ${real(g)}`, 'bom'); avSom('saque'); const b = AV.bets[ap.id.slice(6)]; if (b) { b.m = m; b.pago = g; }
-  minhasAv({ em: Date.now(), v: ap.v, m, g, x: 0, n: ap.n }); await pagarAv(ap.id, m, g, ap.dono);
+  minhasAv({ em: agora(), v: ap.v, m, g, x: 0, n: ap.n }); await pagarAv(ap.id, m, g, ap.dono);
 }
 async function pagarAv(id, m, g, dono) {
   for (let i = 0; i < 4; i++) try { let ok; const r = await mexer(id, x => { ok = false; if (x.pago !== undefined) return null; ok = true; return { pago: g, m, av: false }; }); if (!r && !ok && i < 3 && AV.P.some(P => P.ap?.id === id && P.ap.st === 'indo')) { await wait(400); continue; } if (ok && g) await (dono === S.eu ? mover(-g) : creditar(dono, g)); return; } catch (e) { console.warn(e); await wait(700); }
 }
 // Fecha apostas de voos que já acabaram: paga o saque automático ou registra a perda
 function fecharAv(P, p) {
-  const ap = P.ap; if (!ap || ap.st !== 'ok' || Date.now() < ap.ini + tAv(ap.x)) return; if (!ap.m && ap.alvo && ap.alvo <= ap.x) sacarAv(p, ap.alvo);
-  if (!ap.m) { if (ap.dono === S.eu) fimAp(ap.id, 0, `O avião foi embora em ${fx(ap.x)}`); minhasAv({ em: Date.now(), v: ap.v, m: 0, g: 0, x: ap.x, n: ap.n }); pagarAv(ap.id, 0, 0, ap.dono); } P.ap = null; const lucro = (ap.g || 0) - ap.v;
+  const ap = P.ap; if (!ap || ap.st !== 'ok' || agora() < ap.ini + tAv(ap.x)) return; if (!ap.m && ap.alvo && ap.alvo <= ap.x) sacarAv(p, ap.alvo);
+  if (!ap.m) { if (ap.dono === S.eu) fimAp(ap.id, 0, `O avião foi embora em ${fx(ap.x)}`); minhasAv({ em: agora(), v: ap.v, m: 0, g: 0, x: ap.x, n: ap.n }); pagarAv(ap.id, 0, 0, ap.dono); } P.ap = null; const lucro = (ap.g || 0) - ap.v;
   if (P.rod > 0) { P.rod--; P.saldo += lucro; const L = k => lerValor(P[k]); if (L('perda') && -P.saldo >= L('perda') || L('ganho') && P.saldo >= L('ganho') || L('unico') && lucro >= L('unico')) { P.rod = 0; avisoAv('O automático parou: chegou no limite que você colocou.'); } if (P.rod > 0) P.ap = { st: 'fila' }; }
 }
 async function recuperarAv() { // apostas abertas de uma visita anterior
-  try { const s = await db.collection('salas').where('conta', '==', S.eu).where('av', '==', true).get(); for (const d of s.docs) { const x = d.data(); if (AV.P.some(P => P.ap?.id === 'salas/' + d.id)) continue; if (Date.now() < x.ini + tAv(x.x)) { const P = AV.P[x.p]; if (P && !P.ap) { P.ap = { st: 'ok', n: x.n, x: x.x, ini: x.ini, v: x.v, alvo: x.alvo, id: 'salas/' + d.id, dono: S.eu }; continue; } } const g = x.alvo && x.alvo <= x.x ? Math.floor(x.v * x.alvo / 100) : 0; await pagarAv('salas/' + d.id, g ? x.alvo : 0, g, S.eu); } } catch (e) { console.warn(e); }
+  try { const s = await db.collection('salas').where('conta', '==', S.eu).where('av', '==', true).get(); for (const d of s.docs) { const x = d.data(); if (AV.P.some(P => P.ap?.id === 'salas/' + d.id)) continue; if (agora() < x.ini + tAv(x.x)) { const P = AV.P[x.p]; if (P && !P.ap) { P.ap = { st: 'ok', n: x.n, x: x.x, ini: x.ini, v: x.v, alvo: x.alvo, id: 'salas/' + d.id, dono: S.eu }; continue; } } const g = x.alvo && x.alvo <= x.x ? Math.floor(x.v * x.alvo / 100) : 0; await pagarAv('salas/' + d.id, g ? x.alvo : 0, g, S.eu); } } catch (e) { console.warn(e); }
 }
 async function proximaAv() {
   const r = AV.r; if (AV.criando || document.hidden && !AV.P.some(P => P.ap || P.rod)) return; AV.criando = true;
   try {
     const top = [...(r.top || []), ...Object.values(AV.bets).filter(b => b.m && !b.cancel && !S.contas[b.conta]?.adm).map(b => ({ nome: b.nome, avatar: b.avatar, cor: b.cor, m: b.m, v: b.v, em: r.ini }))].sort((a, b) => b.m - a.m).slice(0, 15);
-    await mexer('salas/aviao', d => d.n === r.n && Date.now() >= fimAv(d) + AVPOS ? { n: d.n + 1, ini: Date.now() + AVESP, x: sorteio(), hist: [d.x, ...(d.hist || [])].slice(0, 40), top } : null);
+    await mexer('salas/aviao2', d => d.n === r.n && agora() >= fimAv(d) + AVPOS ? { n: d.n + 1, ini: agora() + AVESP, x: sorteio(), hist: [d.x, ...(d.hist || [])].slice(0, 40), top } : null);
   } catch (e) { console.warn(e); await wait(1500); } AV.criando = false;
 }
 setInterval(() => {
   if (!S.eu || S.leitura) return; if (!AV.r) return AV.P.forEach(fecharAv); // aposta de outra visita, sem abrir o jogo
-  const r = AV.r, ag = Date.now(), f = faseAv(r, ag), usa = S.aba === 'aviao' || AV.P.some(P => P.ap || P.rod);
+  const r = AV.r, ag = agora(), f = faseAv(r, ag), usa = S.aba === 'aviao' || AV.P.some(P => P.ap || P.rod);
   AV.P.forEach((P, p) => { const ap = P.ap; if (ap?.st === 'ok' && !ap.m && ap.alvo && ap.alvo <= ap.x && mAv(ag - ap.ini) >= ap.alvo && ag >= ap.ini) sacarAv(p, ap.alvo); fecharAv(P, p); if (P.ap?.st === 'fila' && f === 'espera' && r.ini - ag > 600) apostarAv(p); });
   if (f === 'voo' && !AV.voou) { AV.voou = 1; avSom('sobe'); } if (f === 'fim' && AV.voou !== 2) { AV.voou = 2; avSom('foi'); }
   if (usa && ag > fimAv(r) + AVPOS + (AV.jit ||= Math.random() * 500)) proximaAv(); avTick();
@@ -82,7 +87,7 @@ function telaAv() {
 }
 const linhaAv = b => `<div class="avli ${b.m ? 'ok' : ''}">${b.nome ? av(b, 'p') : ''}<span>${esc(b.nome || quando(b.em))}</span><i class="mono">${realC(b.v)}</i><em class="${b.m ? corM(b.m) : ''}">${b.m ? fx(b.m) : b.x ? '—' : ''}</em><i class="mono g">${b.m ? realC(b.g ?? b.pago) : ''}</i></div>`;
 function avTick() {
-  if (S.aba !== 'aviao' || !$('#avi') || !eu()) return; if (!AV.raf) AV.raf = requestAnimationFrame(voar); const r = AV.r, ag = Date.now(), f = faseAv(r, ag); setT('avsal', realC(saldoVivo())); const m = r ? mAv(ag - r.ini) : 100;
+  if (S.aba !== 'aviao' || !$('#avi') || !eu()) return; if (!AV.raf) AV.raf = requestAnimationFrame(voar); const r = AV.r, ag = agora(), f = faseAv(r, ag); setT('avsal', realC(saldoVivo())); const m = r ? mAv(ag - r.ini) : 100;
   setH('avh', (r?.hist || []).slice(0, 24).map(x => `<b class="${corM(x)}">${fx(x)}</b>`).join('') || '<small>As rodadas aparecem aqui</small>'); setH('avhx', AV.histAb ? `<div class="avhx"><h4>Últimas rodadas</h4>${(r?.hist || []).map(x => `<b class="${corM(x)}">${fx(x)}</b>`).join('')}</div>` : '');
   const e = $('#avtx'); e.className = 'avtx ' + f; if (f === 'espera') { const q = (r.ini - ag) / AVESP; if (!e.querySelector('.esp')) { e._h = 0; e.innerHTML = '<div class="esp"><i>✈</i><b>Esperando a próxima rodada</b><span><u></u></span></div>'; } e.querySelector('u').style.width = Math.max(0, q * 100) + '%'; } else if (f === 'voo') { if (!e.querySelector('strong')) { e.innerHTML = '<strong class="mono"></strong>'; } e.querySelector('strong').textContent = fx(m); } else setH('avtx', f === 'fim' ? `<em>Voou para longe!</em><strong class="mono">${fx(r.x)}</strong>` : '<em>Conectando...</em>'); if (f !== 'fim' && f !== 'nada') e._h = 0;
   setH('avmsg', AV.msg.map(x => `<p class="${x.tipo}">${esc(x.t)}</p>`).join('')); $('#avps').classList.toggle('um', !AV.dois);
@@ -102,7 +107,7 @@ function avTick() {
 // Desenho do voo
 function voar() {
   const c = $('#avcv'); if (S.aba !== 'aviao' || !c) return AV.raf = 0; AV.raf = requestAnimationFrame(voar); const d = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = W * d; c.height = H * d; } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-  const r = AV.r, ag = Date.now(), f = faseAv(r, ag), t = r ? ag - r.ini : 0, m = r ? Math.min(mAv(t), r.x) : 100;
+  const r = AV.r, ag = agora(), f = faseAv(r, ag), t = r ? ag - r.ini : 0, m = r ? Math.min(mAv(t), r.x) : 100;
   g.save(); g.translate(0, H); g.rotate(f === 'voo' ? ag / 9000 % (Math.PI / 9) : 0); for (let i = 0; i < 40; i++) { g.fillStyle = i % 2 ? '#ffffff07' : '#ffffff01'; g.beginPath(); g.moveTo(0, 0); const R = W + H, a = i * Math.PI / 18; g.arc(0, 0, R, a, a + Math.PI / 18); g.fill(); } g.restore();
   if (f === 'voo') { const G = g.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, H * .75), k = { azul: '56,189,248', roxo: '167,139,250', rosa: '244,114,182' }[corM(m)]; G.addColorStop(0, `rgba(${k},.30)`); G.addColorStop(1, `rgba(${k},0)`); g.fillStyle = G; g.fillRect(0, 0, W, H); }
   const x0 = 16, y0 = H - 16; g.strokeStyle = '#ffffff26'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0, y0); g.lineTo(W, y0); g.stroke(); g.fillStyle = '#7dd3fc'; const pas = f === 'voo' ? t / 40 % 44 : 0; for (let x = 44; x < W + 44; x += 44) { g.beginPath(); g.arc(x0 + x - pas, y0 + 8, 1.7, 0, 7); g.fill(); } g.fillStyle = '#ffffff80'; for (let y = 36; y < H + 36; y += 36) { g.beginPath(); g.arc(x0 - 8, y - 20 + pas * .8, 1.7, 0, 7); g.fill(); }
@@ -119,10 +124,10 @@ const presoAv = p => AV.P[p].ap || AV.P[p].rod > 0;
 const A_AV = {
   avmodo: (v, k) => { AV.P[k].modo = v; }, avdois: () => { if (AV.dois && presoAv(1)) return avisoAv('Termine a segunda aposta antes de fechar o painel.', 'ruim'); AV.dois = !AV.dois; }, avmenu: () => AV.menu = !AV.menu, avsom: () => { AV.som = !AV.som; AV.menu = false; }, avajuda: () => { AV.ajuda = !AV.ajuda; AV.menu = false; }, avhist: () => AV.histAb = !AV.histAb,
   avmenos: (v, k) => { const P = AV.P[k]; if (!presoAv(k)) P.v = Math.max(100, P.v - passoDe(P.v - 1)); }, avmais: (v, k) => { const P = AV.P[k]; if (!presoAv(k)) P.v += passoDe(P.v); }, avrap: (v, k) => { const P = AV.P[k]; if (presoAv(k)) return; P.v = P.ult === +v ? P.v + v * 100 : v * 100; P.ult = +v; }, avdob: (v, k) => { if (!presoAv(k)) AV.P[k].v *= 2; }, avmax: (v, k) => { if (!presoAv(k)) AV.P[k].v = Math.max(100, Math.floor(Math.min(saldoVivo(), 9e15))); },
-  avbotao: (v, k) => { const P = AV.P[k], ap = P.ap, ag = Date.now(); if (!ap) return apostarAv(+k); if (ap.st === 'fila' || ag < ap.ini) return cancelarAv(+k); if (!ap.m && ag < ap.ini + tAv(ap.x)) sacarAv(+k, mAv(ag - ap.ini)); }, avsw: (v, k) => { if (!presoAv(k)) AV.P[k].saqueAuto = !AV.P[k].saqueAuto; }, avauto: (v, k) => { const P = AV.P[k]; if (P.rod > 0) { P.rod = 0; if (P.ap?.st === 'fila') P.ap = null; } else P.cfg = true; }, avfecha: () => AV.P.forEach(P => P.cfg = false), avesc: (v, k) => AV.P[k].esc = +v,
+  avbotao: (v, k) => { const P = AV.P[k], ap = P.ap, ag = agora(); if (!ap) return apostarAv(+k); if (ap.st === 'fila' || ag < ap.ini) return cancelarAv(+k); if (!RL.certo) return avisoAv('Acertando a hora com o servidor. Tente de novo em um instante.', 'ruim'); if (!ap.m && ag < ap.ini + tAv(ap.x)) sacarAv(+k, mAv(ag - ap.ini)); }, avsw: (v, k) => { if (!presoAv(k)) AV.P[k].saqueAuto = !AV.P[k].saqueAuto; }, avauto: (v, k) => { const P = AV.P[k]; if (P.rod > 0) { P.rod = 0; if (P.ap?.st === 'fila') P.ap = null; } else P.cfg = true; }, avfecha: () => AV.P.forEach(P => P.cfg = false), avesc: (v, k) => AV.P[k].esc = +v,
   avcomeca: (v, k) => { const P = AV.P[k]; P.cfg = false; document.activeElement?.blur(); P.rod = P.esc; P.saldo = 0; if (!P.ap) apostarAv(+k); }, avaba: v => { AV.aba = v; if (v === 'chat') uma('avchat', () => ouvir(db.collection('salas').where('st', '==', 'chat').limit(1), s => { AV.chat = s.docs[0]?.data().ms || []; })); }
 };
 // Passo do + e do −: acompanha o tamanho da aposta
 const passoDe = v => Math.max(100, Math.pow(10, Math.floor(Math.log10(Math.max(100, v)))));
 const C_AV = { avtxt: v => AV.txt = v }; [0, 1].forEach(p => { C_AV['avv' + p] = v => { AV.P[p].v = lerValor(v); AV.P[p].ult = 0; }; C_AV['ava' + p] = v => AV.P[p].alvo = v; });['perda', 'ganho', 'unico'].forEach(k => C_AV['avx' + k] = v => { const P = AV.P.find(P => P.cfg); if (P) P[k] = v; });
-async function falarAv() { const t = AV.txt.trim().slice(0, 120); if (!t) return; AV.txt = ''; const i = $('#avtxt'); if (i) i.value = ''; const c = eu(), m = { nome: nomePub(c), avatar: avPub(c).avatar, cor: avPub(c).cor, t, em: Date.now() }; await criarSe('salas/avchat', { st: 'chat', ms: [] }); await mexer('salas/avchat', d => ({ ms: [m, ...d.ms].slice(0, 40) })); }
+async function falarAv() { const t = AV.txt.trim().slice(0, 120); if (!t) return; AV.txt = ''; const i = $('#avtxt'); if (i) i.value = ''; const c = eu(), m = { nome: nomePub(c), avatar: avPub(c).avatar, cor: avPub(c).cor, t, em: agora() }; await criarSe('salas/avchat', { st: 'chat', ms: [] }); await mexer('salas/avchat', d => ({ ms: [m, ...d.ms].slice(0, 40) })); }

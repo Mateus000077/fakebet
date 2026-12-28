@@ -11,7 +11,7 @@ const NOMEA = { 1: 'Pleno', 2: 'Cavalo', 3: 'Rua', 4: 'Quadra', 6: 'Linha' };
 const nomeAp = k => FORA[k] ? FORA[k][0] : `${k === '0-1-2-3' ? 'Primeiros quatro' : NOMEA[numsDe(k).length]} ${k.replace(/-/g, ', ')}`;
 const SETORES = { vizinhos: ['Vizinhos do zero', { '0-2-3': 2, '4-7': 1, '12-15': 1, '18-21': 1, '19-22': 1, '25-26-28-29': 2, '32-35': 1 }], terco: ['Terço', { '5-8': 1, '10-11': 1, '13-16': 1, '23-24': 1, '27-30': 1, '33-36': 1 }], orfaos: ['Órfãos', { 1: 1, '6-9': 1, '14-17': 1, '17-20': 1, '31-34': 1 }], zero: ['Jogo do zero', { '0-3': 1, '12-15': 1, 26: 1, '32-35': 1 }] };
 const RB = { ficha: 10, ap: null, rod: 0, hist: [], ult: {}, viz: 2, painel: '', msg: '', apaga: false, girou: 0 };
-const rRod = () => Math.floor(Date.now() / (RD * 1000)), rSeg = () => Date.now() / 1000 % RD;
+const rRod = () => Math.floor(agora() / (RD * 1000)), rSeg = () => agora() / 1000 % RD;
 const somaR = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const misto = r => { let h = Math.imul(r, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; h ^= h >>> 16; return (h >>> 0) % 37; };
 const rolN = r => S.rolrod[r]?.n ?? misto(r); // rodada sem aposta gira igual para todos, sem gravar nada
@@ -20,7 +20,7 @@ const ganhoRol = (ap, n) => Math.round(Object.entries(ap).reduce((s, [k, v]) => 
 function rolAviso(t) { RB.msg = t; rolTick(); clearTimeout(RB.m); RB.m = setTimeout(() => { RB.msg = ''; rolTick(); }, 2600); }
 function minhas() { const r = rRod(); if (RB.rod !== r || RB.conta !== S.eu) { if (RB.conta === S.eu && somaR(RB.ap)) RB.ult = RB.ap; if (RB.conta !== S.eu) RB.ult = {}; RB.rod = r; RB.conta = S.eu; RB.ap = { ...(S.rolap[r + '_' + S.eu]?.ap || {}) }; RB.pago = somaR(RB.ap); RB.hist = []; } return RB.ap; }
 function rolMuda(novo) {
-  if (S.leitura) return avisar('Você só pode ver. Peça ao dono permissão de edição para jogar.', 'ruim'); const at = minhas(); if (rSeg() >= RFECHA - .7) return rolAviso('Apostas encerradas. Espere a próxima rodada.');
+  if (S.leitura) return avisar('Você só pode ver. Peça ao dono permissão de edição para jogar.', 'ruim'); const at = minhas(); if (!RL.certo) return rolAviso('Acertando a hora com o servidor. Tente de novo em um instante.'); if (rSeg() >= RFECHA - .7) return rolAviso('Apostas encerradas. Espere a próxima rodada.');
   for (const k in novo) if (!novo[k]) delete novo[k]; const t = somaR(novo); if (t - RB.pago > saldoVivo()) return rolAviso('Saldo fake insuficiente para essa ficha.');
   RB.hist.push(at); RB.ap = novo; rolTick(); clearTimeout(RB.t); RB.t = setTimeout(rolSalva, 400);
 }
@@ -89,7 +89,7 @@ const cobre = k => { document.querySelectorAll('#pano .luz').forEach(e => e.clas
 document.addEventListener('pointerover', e => { if (S.aba === 'roleta') cobre(e.target.closest?.('#pano [data-v]')?.dataset.v); });
 const RPASSO = 360 / 37, giro = t => t * 14 % 360;
 function anima() {
-  if (S.aba !== 'roleta' || !$('#rotor') || !$('#rol').classList.contains('gira')) return RB.raf = 0; const t = Date.now() / 1000, s = rSeg(), r = rRod(), rt = giro(t), gir = s >= RFECHA && s < RGIRA, n = rolN(s < RFECHA ? r - 1 : r), alvo = RODA.indexOf(n) * RPASSO, sabe = !apRol(r).length || S.rolrod[r]; let ang = alvo + rt, raio = 98;
+  if (S.aba !== 'roleta' || !$('#rotor') || !$('#rol').classList.contains('gira')) return RB.raf = 0; const t = agora() / 1000, s = rSeg(), r = rRod(), rt = giro(t), gir = s >= RFECHA && s < RGIRA, n = rolN(s < RFECHA ? r - 1 : r), alvo = RODA.indexOf(n) * RPASSO, sabe = !apRol(r).length || S.rolrod[r]; let ang = alvo + rt, raio = 98;
   if (gir) { const u = (s - RFECHA) / (RGIRA - RFECHA), e = 1 - Math.pow(1 - u, 2.2), fim = alvo + giro(t + RGIRA - s); ang = (sabe ? fim : 0) - (1 - e) * 360 * 9; const q = Math.max(0, (u - .62) / .38); raio = 160 - 62 * Math.min(1, q * 1.25) + (q > .3 && q < 1 ? Math.abs(Math.sin(q * 17)) * 16 * (1 - q) : 0); }
   $('#rotor').setAttribute('transform', `rotate(${rt.toFixed(2)} 200 200)`); const a = (ang - 90) * Math.PI / 180, b = $('#bola'); b.setAttribute('cx', (200 + raio * Math.cos(a)).toFixed(1)); b.setAttribute('cy', (200 + raio * Math.sin(a)).toFixed(1)); RB.raf = requestAnimationFrame(anima);
 }

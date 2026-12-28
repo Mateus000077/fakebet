@@ -77,7 +77,7 @@ let ultSinal = 0, ultOnde = '', tOnde = 0;
 function mudouAba() { if (!S.eu || S.aba === ultOnde || eu()?.adm) return; ultOnde = S.aba; clearTimeout(tOnde); tOnde = setTimeout(() => sinal(true), 700); }
 function sinal(forca) { if (!S.eu || !db || eu()?.adm || document.hidden || !forca && Date.now() - ultSinal < SINAL) return; ultSinal = Date.now(); db.doc('contas/' + S.eu).update({ visto: ultSinal, ult: ultSinal, onde: ultOnde = S.aba }).catch(e => console.warn(e)); }
 function sumir(id = S.eu) { if (!id || !db || S.contas[id]?.adm || !ultSinal) return; ultSinal = 0; db.doc('contas/' + id).update({ visto: 0, ult: Date.now() }).catch(() => { }); }
-setInterval(() => sinal(), 20000); document.addEventListener('visibilitychange', () => sinal()); addEventListener('pagehide', () => sumir());
+setInterval(() => sinal(), 20000); setInterval(() => { if (S.eu && !document.hidden && (!RL.certo || performance.now() - RL.ult > 600000)) acertarRelogio(S.eu); }, 3000); document.addEventListener('visibilitychange', () => { if (S.eu) { RL.certo = false; if (!document.hidden) acertarRelogio(S.eu); } }); document.addEventListener('visibilitychange', () => sinal()); addEventListener('pagehide', () => sumir());
 const estaOn = c => c.id === S.eu || Date.now() - (c.visto || 0) < SINAL + 75000;
 function ha(ms) { const m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24); return m < 1 ? 'há menos de 1 minuto' : m < 60 ? `há ${plural(m, 'minuto')}` : h < 24 ? `há ${plural(h, 'hora')}${m % 60 && h < 6 ? ` e ${m % 60} min` : ''}` : `há ${plural(d, 'dia')}`; }
 function telaMov() {
@@ -198,6 +198,7 @@ async function devolverPenaltis() {
 async function acertarTigre() { const k = 'fb_tg_' + S.eu; try { const x = Math.trunc(+localStorage.getItem(k)) || 0; if (!x) return; localStorage.removeItem(k); try { await mover(x); } catch (e) { if (e.code) localStorage.setItem(k, x); } } catch (e) { console.warn(e); } }
 // Ao entrar: paga o que ficou aberto de uma visita anterior
 async function entrou() {
+  RL.certo = false; acertarRelogio(S.eu);
   sinal(true); MN.quem = AV.quem = null; recuperarAv(); recuperarE(); acertarTigre(); devolverPenaltis();
   soMeu.splice(0).forEach(f => f()); ligarConvites(); delete ligado.meus; delete ligado.transf; S.ap2 = {}; S.transf = []; juntarAp(); const c = S.eu;
   for (const nome of ['bacap', 'rolap']) try { const s = await db.collection(nome).where('conta', '==', c).where('ab', '==', true).get(); s.docs.forEach(d => { S[nome][d.id] ||= { ...d.data(), id: d.id }; }); } catch (e) { console.warn(e); }

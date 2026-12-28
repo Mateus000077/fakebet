@@ -1,7 +1,7 @@
 // Estúdio Futebol: uma carta para a Casa, outra para o Visitante, a maior vence. Rodada de 25 s igual para todo mundo.
 // A mesa é o documento salas/estudio; cada jogador tem um documento só: salas/fs_<conta>
 const EST = 25000, ES = { d: null, ap: {}, m: null, pend: { c: 0, f: 0, e: 0 }, prod: 0, ult: null, msg: '', som: true, ajuda: false, hist: false, tocou: {} };
-const rodE = () => Math.floor(Date.now() / EST), segE = () => (Date.now() % EST) / 1000;
+const rodE = () => Math.floor(agora() / EST), segE = () => (agora() % EST) / 1000;
 const NAIPEE = ['♠', '♥', '♦', '♣'], valE = k => k % 13 + 2, letE = k => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }[valE(k)] || valE(k));
 const nomeCarta = k => ({ 11: 'um Valete', 12: 'uma Dama', 13: 'um Rei', 14: 'um Ás' }[valE(k)] || 'um ' + valE(k));
 const totE = m => m ? m.c + m.f + m.e : 0, resE = (a, b) => valE(a) > valE(b) ? 'c' : valE(b) > valE(a) ? 'f' : 'e';
@@ -20,7 +20,7 @@ async function sortearE(r) {
   if (ES.sort || !ES.d) return; ES.sort = true; try { const [a, b] = cartasE(); await mexer('salas/estudio', d => d.r < r ? { r, hist: [{ r, a, b }, ...d.hist].slice(0, 60) } : null); } catch (e) { console.warn(e); await wait(1200); } ES.sort = false;
 }
 function apostarE(area, v = BB.ficha * 100) {
-  const r = rodE(); if (S.leitura) return avisoE('Você só pode ver.'); if (segE() >= 13.8) return avisoE('Apostas fechadas. A próxima rodada já abre.'); if (ES.prod !== r) { ES.prod = r; ES.pend = { c: 0, f: 0, e: 0 }; }
+  const r = rodE(); if (S.leitura) return avisoE('Você só pode ver.'); if (!RL.certo) return avisoE('Acertando a hora com o servidor. Tente de novo em um instante.'); if (segE() >= 13.8) return avisoE('Apostas fechadas. A próxima rodada já abre.'); if (ES.prod !== r) { ES.prod = r; ES.pend = { c: 0, f: 0, e: 0 }; }
   if (saldoVivo() - totE(ES.pend) < v) return avisoE('Saldo fake insuficiente para essa ficha.'); ES.pend[area] += v; esSom('ficha'); clearTimeout(ES.te); ES.te = setTimeout(enviarE, 450); esTick(); return true;
 }
 async function enviarE() {
