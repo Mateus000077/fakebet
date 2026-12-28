@@ -44,7 +44,7 @@ def placar(c, casa, fora):
     return G, s
 
 def futebol(d, log):
-    ini, fim = AGORA - D.timedelta(days=10), AGORA + D.timedelta(days=38); meses = sorted({x.strftime('%Y%m') for x in (ini, AGORA, fim)})  # a fonte só aceita consulta por mês
+    ini, fim = AGORA - D.timedelta(days=10), AGORA + D.timedelta(days=38); meses = sorted({x.strftime('%Y%m') for x in (ini + D.timedelta(days=n) for n in range((fim - ini).days + 1))})  # a fonte só aceita consulta por mês
     def liga(l):
         X = [pega(f'{SITE}soccer/{l[0]}/scoreboard?dates={m}&lang=pt&region=br&limit=400') for m in meses]; X = [x for x in X if x]
         return {'events': [e for x in X for e in x.get('events') or [] if ini < quando(e['date']) < fim]} if X else None
