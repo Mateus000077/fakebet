@@ -27,7 +27,7 @@ function rolMuda(novo) {
 const porFichas = (o, mult = 1) => { const n = { ...minhas() }; for (const k in o) n[k] = (n[k] || 0) + o[k] * RB.ficha * 100 * mult; rolMuda(n); };
 async function rolSalva() {
   if (RB.enviando) { RB.t = setTimeout(rolSalva, 150); return; } const ap = { ...RB.ap }, r = RB.rod, t = somaR(ap), dif = t - RB.pago, c = eu(), id = r + '_' + c.id; if (!dif && JSON.stringify(S.rolap[id]?.ap || {}) === JSON.stringify(ap)) return; RB.enviando = true;
-  try { if (dif > 0) { RB.pago = t; await mover(dif); } const d = { r, conta: c.id, nome: nomePub(c), avatar: c.avatar, cor: c.cor, ap, ab: true }; S.rolap[id] = { id, ...d }; await db.doc('rolap/' + id).set(d); if (dif < 0) { const q = mover(dif); if (RB.rod === r) RB.pago = t; await q; } } catch (e) { RB.ap = { ...(S.rolap[id]?.ap || {}) }; RB.pago = somaR(RB.ap); rolAviso(e.code ? 'Não deu para salvar a aposta.' : e.message); }
+  try { if (dif > 0) { RB.pago = t; await mover(dif); } const d = { r, conta: c.id, nome: nomePub(c), avatar: c.avatar, cor: c.cor, ap, ab: true }; S.rolap[id] = { id, ...d }; t ? regAp('r' + r, 'roleta', t, Object.entries(ap).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${nomeAp(k)} ${real(v)}`).join(' · '), 'rolap/' + id, r) : tiraAp('r' + r); await db.doc('rolap/' + id).set(d); if (dif < 0) { const q = mover(dif); if (RB.rod === r) RB.pago = t; await q; } } catch (e) { RB.ap = { ...(S.rolap[id]?.ap || {}) }; RB.pago = somaR(RB.ap); rolAviso(e.code ? 'Não deu para salvar a aposta.' : e.message); }
   RB.enviando = false; rolTick();
 }
 async function sortearRol(r) {

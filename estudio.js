@@ -27,18 +27,18 @@ async function enviarE() {
   const p = ES.pend, r = ES.prod, t = totE(p), c = eu(); if (!t || ES.env || !c) return; ES.env = true; ES.voo = { ...p, r }; ES.pend = { c: 0, f: 0, e: 0 };
   try {
     if (ES.m && ES.m.pago === undefined && ES.m.r < r) await pagarE(); await mover(t); const a = ES.m?.r === r && ES.m.pago === undefined ? ES.m : { c: 0, f: 0, e: 0 }, n = { st: 'fs', r, conta: c.id, nome: nomePub(c), avatar: avPub(c).avatar, cor: avPub(c).cor, c: a.c + p.c, f: a.f + p.f, e: a.e + p.e };
-    ES.voo = null; ES.m = n; try { await db.doc('salas/fs_' + c.id).set(n); } catch (e) { ES.m = totE(a) ? { ...n, ...{ c: a.c, f: a.f, e: a.e } } : null; await mover(-t); throw e; }
+    ES.voo = null; ES.m = n; try { await db.doc('salas/fs_' + c.id).set(n); regAp('e' + r, 'estudio', totE(n), ['c', 'f', 'e'].filter(k => n[k]).map(k => `${NOMEE[k]} ${real(n[k])}`).join(' · '), 'salas/fs_' + c.id, r); } catch (e) { ES.m = totE(a) ? { ...n, ...{ c: a.c, f: a.f, e: a.e } } : null; await mover(-t); throw e; }
   } catch (e) { avisoE(e.code ? 'Não deu para salvar a aposta.' : e.message); }
   ES.voo = null; ES.env = false; if (totE(ES.pend)) enviarE(); esTick();
 }
 async function limparE() {
   if (segE() >= 13.4) return avisoE('Apostas fechadas.'); clearTimeout(ES.te); ES.pend = { c: 0, f: 0, e: 0 }; while (ES.env) await wait(60); const m = ES.m, r = rodE(); if (!m || m.r !== r || m.pago !== undefined || !totE(m)) return esTick(); ES.env = true;
-  try { let ok; await mexer('salas/fs_' + S.eu, x => { ok = x.r === r && x.pago === undefined; return ok ? { c: 0, f: 0, e: 0, pago: 0 } : null; }); if (ok) { ES.m = { ...m, c: 0, f: 0, e: 0, pago: 0 }; await mover(-totE(m)); } } catch (e) { console.warn(e); avisoE('Não deu para limpar. Tente de novo.'); } ES.env = false; esTick();
+  try { let ok; await mexer('salas/fs_' + S.eu, x => { ok = x.r === r && x.pago === undefined; return ok ? { c: 0, f: 0, e: 0, pago: 0 } : null; }); if (ok) { tiraAp('e' + r); ES.m = { ...m, c: 0, f: 0, e: 0, pago: 0 }; await mover(-totE(m)); } } catch (e) { console.warn(e); avisoE('Não deu para limpar. Tente de novo.'); } ES.env = false; esTick();
 }
 async function pagarE() {
   const m = ES.m; if (!m || m.pago !== undefined || ES.pag || !ES.d) return; const h = achaE(m.r); if (!h && ES.d.r <= m.r) return; ES.pag = true;
   const g = h ? ganhoE(m, h.a, h.b) : totE(m); // rodada que ninguém abriu: devolve
-  try { let ok; await mexer('salas/fs_' + m.conta, x => { ok = x.r === m.r && x.pago === undefined; return ok ? { pago: g } : null; }); m.pago = g; if (ok && g) await (m.conta === S.eu ? mover(-g) : creditar(m.conta, g)); } catch (e) { console.warn(e); await wait(900); } ES.pag = false; esTick();
+  try { let ok; await mexer('salas/fs_' + m.conta, x => { ok = x.r === m.r && x.pago === undefined; return ok ? { pago: g } : null; }); m.pago = g; if (m.conta === S.eu) fimAp('e' + m.r, g, h ? `Deu ${NOMEE[resE(h.a, h.b)]}: ${letE(h.a)} × ${letE(h.b)}` : 'Rodada sem carta, valor devolvido'); if (ok && g) await (m.conta === S.eu ? mover(-g) : creditar(m.conta, g)); } catch (e) { console.warn(e); await wait(900); } ES.pag = false; esTick();
 }
 setInterval(() => {
   if (!S.eu || !ES.d || S.leitura) return; const r = rodE(), s = segE(), m = ES.m, meu = m && m.pago === undefined, vendo = S.aba === 'estudio' && !document.hidden;

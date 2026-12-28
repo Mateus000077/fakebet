@@ -24,7 +24,7 @@ async function enviarBac() {
   try {
     await mover(t);
     const a = S.bacap[id] || { r, conta: c.id, nome: c.nome, avatar: c.avatar, cor: c.cor, j: 0, b: 0, e: 0 };
-    const n = { r, conta: c.id, nome: c.nome, avatar: c.avatar, cor: c.cor, j: a.j + p.j, b: a.b + p.b, e: a.e + p.e, ab: true }; S.bacap[id] = { id, ...n }; BB.voo = null;
+    const n = { r, conta: c.id, nome: c.nome, avatar: c.avatar, cor: c.cor, j: a.j + p.j, b: a.b + p.b, e: a.e + p.e, ab: true }; S.bacap[id] = { id, ...n }; BB.voo = null; regAp('b' + r, 'bacbo', totAp(n), ['j', 'b', 'e'].filter(k => n[k]).map(k => `${AREA[k]} ${real(n[k])}`).join(' · '), 'bacap/' + id, r);
     await db.doc('bacap/' + id).set(n);
   } catch (e) { bacAviso(e.code ? 'Não deu para salvar a aposta.' : e.message); }
   BB.voo = null; BB.enviando = false; if (totAp(BB.pend)) enviarBac(); bacTick();

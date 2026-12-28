@@ -15,17 +15,17 @@ const mexMesa = (id, fn) => mexer('mesas/' + id, fn);
 async function criarMesa() {
   const v = lerValor(TR.valor); if (v < 100) throw new Error('Coloque uma aposta de pelo menos R$ 1,00.'); if (mesaMinha()) throw new Error('Você já está em uma partida. Termine ela antes.');
   await debitar(S.eu, v); const c = eu(), js = Array(TR.n).fill(null); js[TR.d === 'A' ? 0 : 1] = { id: c.id, nome: nomePub(c) };
-  const r = await db.collection('mesas').add({ st: 'aberta', n: TR.n, valor: v, js: js.map(x => x || {}), pts: [0, 0], em: Date.now() }); TR.criando = false; TR.mesa = r.id;
+  const r = await db.collection('mesas').add({ st: 'aberta', n: TR.n, valor: v, js: js.map(x => x || {}), pts: [0, 0], em: Date.now() }); TR.criando = false; TR.mesa = r.id; regAp('t' + r.id, 'truco', v, `${TR.n === 2 ? '1x1' : '2x2'}, esperando jogadores`, 'mesas/' + r.id, r.id);
 }
 async function entrarMesa(id, lugar) {
   const m = S.mesas[id]; if (mesaMinha()) throw new Error('Você já está em uma partida.'); await debitar(S.eu, m.valor); const c = eu(); let ok = false;
   try { await mexMesa(id, x => { ok = false; if (x.st !== 'aberta' || x.js[lugar]?.id) return null; ok = true; x.js[lugar] = { id: c.id, nome: nomePub(c) }; const cheia = x.js.every(j => j.id); return { js: x.js, ...(cheia ? { st: 'jogando', ...novaMao(x, rnd(x.n)) } : {}) }; }); } finally { if (!ok) await creditar(S.eu, m.valor); }
-  if (!ok) throw new Error('Esse lugar já foi ocupado. Sua aposta voltou.'); TR.mesa = id;
+  if (!ok) throw new Error('Esse lugar já foi ocupado. Sua aposta voltou.'); TR.mesa = id; regAp('t' + id, 'truco', m.valor, m.n === 2 ? '1x1' : '2x2', 'mesas/' + id, id);
 }
 async function sairMesa(id) {
   let devolve = 0, pr = null;
   await mexMesa(id, x => { devolve = 0; pr = null; const i = x.js.findIndex(j => j.id === S.eu); if (i < 0) return null; if (x.st === 'aberta') { devolve = x.valor; x.js[i] = {}; const vazia = x.js.every(j => !j.id); return { js: x.js, ...(vazia ? { st: 'cancelada' } : {}) }; } if (x.st === 'jogando') { const v = 1 - duplaDe(i); pr = x; pr.venc = v; return { st: 'fim', venc: v, saiu: x.js[i].nome, pago: true }; } return null; });
-  if (devolve) { await creditar(S.eu, devolve); avisar(`Você saiu e ${real(devolve)} voltou para o seu saldo.`); } if (pr) await premiar(pr); TR.mesa = null; TR.saindo = false;
+  if (devolve) { tiraAp('t' + id); await creditar(S.eu, devolve); avisar(`Você saiu e ${real(devolve)} voltou para o seu saldo.`); } if (pr) await premiar(pr); TR.mesa = null; TR.saindo = false;
 }
 async function premiar(m) { for (let i = 0; i < m.js.length; i++) if (duplaDe(i) === m.venc) await creditar(m.js[i].id, m.valor * 2); }
 async function pagarMesa(id) { let m = null; await mexMesa(id, x => { m = null; if (x.st !== 'fim' || x.pago) return null; m = x; return { pago: true }; }); if (m) await premiar(m); }

@@ -28,16 +28,16 @@ const alvoDe = P => { const n = Math.round(parseFloat(String(P.alvo).replace(','
 async function apostarAv(p) {
   const P = AV.P[p], r = AV.r; if (P.ap && P.ap.st !== 'fila') return; if (P.v < 100) return avisoAv('A aposta mínima é R$ 1,00.', 'ruim'); if (P.v > saldoVivo()) { P.ap = null; P.rod = 0; return avisoAv('Saldo fake insuficiente.', 'ruim'); }
   if (faseAv(r) !== 'espera' || r.ini - Date.now() < 500) { P.ap = { st: 'fila' }; return; }
-  const c = eu(), ap = P.ap = { st: 'indo', n: r.n, x: r.x, ini: r.ini, v: P.v, alvo: P.saqueAuto ? alvoDe(P) : 0, id: idAv(r.n, p), dono: S.eu }; avSom('toque');
+  const c = eu(), ap = P.ap = { st: 'indo', n: r.n, x: r.x, ini: r.ini, v: P.v, alvo: P.saqueAuto ? alvoDe(P) : 0, id: idAv(r.n, p), dono: S.eu }; avSom('toque'); regAp(ap.id, 'aviao', ap.v, ap.alvo ? `Saque automático em ${fx(ap.alvo)}` : 'Saque manual', ap.id, ap.n);
   try { await mover(ap.v); const d = { st: 'av', av: true, n: ap.n, x: ap.x, ini: ap.ini, conta: c.id, nome: nomePub(c), avatar: avPub(c).avatar, cor: avPub(c).cor, v: ap.v, alvo: ap.alvo, p }; AV.bets[ap.id.slice(6)] = { ...d, id: ap.id.slice(6) }; await db.doc(ap.id).set(d); ap.st = 'ok'; }
-  catch (e) { if (P.ap === ap) P.ap = null; P.rod = 0; delete AV.bets[ap.id.slice(6)]; avisoAv(e.code ? 'Não deu para salvar a aposta.' : e.message, 'ruim'); }
+  catch (e) { tiraAp(ap.id); if (P.ap === ap) P.ap = null; P.rod = 0; delete AV.bets[ap.id.slice(6)]; avisoAv(e.code ? 'Não deu para salvar a aposta.' : e.message, 'ruim'); }
 }
 async function cancelarAv(p) {
   const P = AV.P[p], ap = P.ap; P.rod = 0; if (!ap) return; if (ap.st === 'fila') { P.ap = null; return; } if (ap.st !== 'ok' || Date.now() > ap.ini - 250) return; ap.st = 'cancel';
-  try { let ok; await mexer(ap.id, x => { ok = false; if (x.pago !== undefined) return null; ok = true; return { pago: x.v, cancel: true, av: false }; }); delete AV.bets[ap.id.slice(6)]; if (ok) await mover(-ap.v); } catch (e) { console.warn(e); } if (P.ap === ap) P.ap = null;
+  try { let ok; await mexer(ap.id, x => { ok = false; if (x.pago !== undefined) return null; ok = true; return { pago: x.v, cancel: true, av: false }; }); delete AV.bets[ap.id.slice(6)]; if (ok) { tiraAp(ap.id); await mover(-ap.v); } } catch (e) { console.warn(e); } if (P.ap === ap) P.ap = null;
 }
 async function sacarAv(p, m) {
-  const P = AV.P[p], ap = P.ap; if (!ap || ap.m || (ap.st !== 'ok' && ap.st !== 'indo')) return; ap.m = m; const g = Math.floor(ap.v * m / 100); ap.g = g; avisoAv(`Você sacou em ${fx(m)} e ganhou ${real(g)}`, 'bom'); avSom('saque'); const b = AV.bets[ap.id.slice(6)]; if (b) { b.m = m; b.pago = g; }
+  const P = AV.P[p], ap = P.ap; if (!ap || ap.m || (ap.st !== 'ok' && ap.st !== 'indo')) return; ap.m = m; const g = Math.floor(ap.v * m / 100); ap.g = g; if (ap.dono === S.eu) fimAp(ap.id, g, `Sacou em ${fx(m)}`); avisoAv(`Você sacou em ${fx(m)} e ganhou ${real(g)}`, 'bom'); avSom('saque'); const b = AV.bets[ap.id.slice(6)]; if (b) { b.m = m; b.pago = g; }
   minhasAv({ em: Date.now(), v: ap.v, m, g, x: 0, n: ap.n }); await pagarAv(ap.id, m, g, ap.dono);
 }
 async function pagarAv(id, m, g, dono) {
@@ -46,7 +46,7 @@ async function pagarAv(id, m, g, dono) {
 // Fecha apostas de voos que já acabaram: paga o saque automático ou registra a perda
 function fecharAv(P, p) {
   const ap = P.ap; if (!ap || ap.st !== 'ok' || Date.now() < ap.ini + tAv(ap.x)) return; if (!ap.m && ap.alvo && ap.alvo <= ap.x) sacarAv(p, ap.alvo);
-  if (!ap.m) { minhasAv({ em: Date.now(), v: ap.v, m: 0, g: 0, x: ap.x, n: ap.n }); pagarAv(ap.id, 0, 0, ap.dono); } P.ap = null; const lucro = (ap.g || 0) - ap.v;
+  if (!ap.m) { if (ap.dono === S.eu) fimAp(ap.id, 0, `O avião foi embora em ${fx(ap.x)}`); minhasAv({ em: Date.now(), v: ap.v, m: 0, g: 0, x: ap.x, n: ap.n }); pagarAv(ap.id, 0, 0, ap.dono); } P.ap = null; const lucro = (ap.g || 0) - ap.v;
   if (P.rod > 0) { P.rod--; P.saldo += lucro; const L = k => lerValor(P[k]); if (L('perda') && -P.saldo >= L('perda') || L('ganho') && P.saldo >= L('ganho') || L('unico') && lucro >= L('unico')) { P.rod = 0; avisoAv('O automático parou: chegou no limite que você colocou.'); } if (P.rod > 0) P.ap = { st: 'fila' }; }
 }
 async function recuperarAv() { // apostas abertas de uma visita anterior

@@ -2,9 +2,14 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const real = c => Math.abs(c) >= 1e17 ? (c < 0 ? '-' : '') + 'R$ ' + (Math.abs(c) / 1e20).toLocaleString('pt-BR', { maximumFractionDigits: 3 }) + ' quintilhões' : (c < 0 ? '-' : '') + 'R$ ' + (Math.abs(c) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// A partir de 1 quatrilhão, o valor vem com a unidade certa: R$ 10 quatrilhões, R$ 5 quintilhões
+const UNID = [[1e21, 'sextilhão', 'sextilhões', 'sexti'], [1e18, 'quintilhão', 'quintilhões', 'quinti'], [1e15, 'quatrilhão', 'quatrilhões', 'quatri'], [1e12, 'trilhão', 'trilhões', 'tri'], [1e9, 'bilhão', 'bilhões', 'bi'], [1e6, 'milhão', 'milhões', 'mi']];
+const emUnid = (c, curto) => { const n = Math.abs(c) / 100, u = UNID.find(x => n >= x[0]), q = Math.floor(n / u[0] * 100 + 1e-6) / 100; return (c < 0 ? '-' : '') + 'R$ ' + q.toLocaleString('pt-BR') + ' ' + (curto ? u[3] : q < 2 ? u[1] : u[2]); };
+const real = c => Math.abs(c) >= 1e17 ? emUnid(c) : (c < 0 ? '-' : '') + 'R$ ' + (Math.abs(c) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Versão curta para cabeçalhos apertados: R$ 1,71 bi
-const realC = c => { const n = c / 100, f = (d, t) => 'R$ ' + (Math.floor(n / d * 100) / 100).toLocaleString('pt-BR') + ' ' + t; return Math.abs(c) >= 1e17 ? real(c) : n >= 1e15 ? f(1e15, 'quatri') : n >= 1e12 ? f(1e12, 'tri') : n >= 1e9 ? f(1e9, 'bi') : n >= 1e7 ? f(1e6, 'mi') : real(c); };
+const realC = c => Math.abs(c) >= 1e9 ? emUnid(c, true) : real(c);
+// Pódio: valor grande em duas linhas, número em cima e unidade embaixo
+const realP = c => { const t = real(c); if (t.length <= 13 || Math.abs(c) < 1e8) return t; const [r, n, ...u] = emUnid(c).split(' '); return `${r} ${n}<br>${u.join(' ')}`; };
 const cabeR = c => { const t = real(c); return t.length > 17 ? realC(c) : t; };
 // Valor que encolhe a letra até caber na caixa
 const cabe = (t, max, cl = '') => `<span class="fit" style="--n:${t.length};--m:${max}px"><b class="mono ${cl}">${t}</b></span>`;

@@ -13,24 +13,24 @@ const gravaM = x => { const p = docM(); MN.fila = (MN.fila || Promise.resolve())
 const paraDoc = j => ({ st: j.st, n: j.n, v: j.v, minas: j.minas.join(','), ab: j.ab.join(','), id: j.id });
 async function comecarM() {
   if (MN.ocup || vivoM()) return; if (MN.v < 100) return avisoM('A aposta mínima é R$ 1,00.'); if (MN.v > saldoVivo()) return avisoM('Saldo fake insuficiente.'); MN.ocup = true;
-  const j = { st: 'jogando', n: MN.n, v: MN.v, minas: sortearMinas(MN.n), ab: [], id: novoId() }; mnTick(); try { await mover(j.v); MN.j = j; await gravaM(paraDoc(j)); } catch (e) { avisoM(e.code ? 'Não deu para começar. Tente de novo.' : e.message); } MN.ocup = false; mnTick();
+  const j = { st: 'jogando', n: MN.n, v: MN.v, minas: sortearMinas(MN.n), ab: [], id: novoId() }; mnTick(); try { await mover(j.v); MN.j = j; regAp('m' + j.id, 'mines', j.v, plural(j.n, 'mina'), docM(), j.id); await gravaM(paraDoc(j)); } catch (e) { avisoM(e.code ? 'Não deu para começar. Tente de novo.' : e.message); } MN.ocup = false; mnTick();
 }
 function abrirM(i) {
   if (MN.modo === 'auto') { if (MN.rod) return; if (MN.j) MN.j = null; MN.plano.has(i) ? MN.plano.delete(i) : MN.plano.size < 25 - MN.n && MN.plano.add(i); return mnTick(); }
   const j = MN.j; if (!vivoM()) return avisoM('Toque em Apostar para começar.'); if (j.ab.includes(i) || MN.ocup) return; MN.pisca = i;
-  if (j.minas.includes(i)) { j.st = 'perdeu'; j.boom = i; mnSom('mina'); gravaM(paraDoc(j)); return mnTick(); }
+  if (j.minas.includes(i)) { j.st = 'perdeu'; j.boom = i; fimAp('m' + j.id, 0, j.ab.length ? `Achou a mina depois de ${plural(j.ab.length, 'estrela')}` : 'Achou a mina na primeira casa'); mnSom('mina'); gravaM(paraDoc(j)); return mnTick(); }
   j.ab.push(i); mnSom('ok'); if (j.ab.length === 25 - j.n) return sacarM(); gravaM(paraDoc(j)); mnTick();
 }
 async function sacarM() {
   const j = MN.j; if (!vivoM() || !j.ab.length || MN.ocup) return; MN.ocup = true; j.m = multM(j.n, j.ab.length); j.g = Math.floor(j.v * j.m / 100); j.st = 'ganhou'; mnSom('saque'); mnTick();
-  try { await MN.fila; let ok; await mexer(docM(), x => { ok = false; if (x.st !== 'jogando' || x.id !== j.id) return null; ok = true; return { st: 'ganhou', g: j.g, ab: j.ab.join(',') }; }); if (ok) await mover(-j.g); } catch (e) { console.warn(e); j.st = 'jogando'; avisoM('A internet falhou. Toque em Sacar de novo.'); } MN.ocup = false; mnTick();
+  try { await MN.fila; let ok; await mexer(docM(), x => { ok = false; if (x.st !== 'jogando' || x.id !== j.id) return null; ok = true; return { st: 'ganhou', g: j.g, ab: j.ab.join(',') }; }); fimAp('m' + j.id, j.g, `Sacou com ${plural(j.ab.length, 'estrela')} (${fx(j.m)})`); if (ok) await mover(-j.g); } catch (e) { console.warn(e); j.st = 'jogando'; avisoM('A internet falhou. Toque em Sacar de novo.'); } MN.ocup = false; mnTick();
 }
 function aleatorioM() { const j = MN.j; if (MN.modo === 'auto') { const L = [...Array(25).keys()].filter(i => !MN.plano.has(i)); if (!MN.rod && L.length && MN.plano.size < 25 - MN.n) { MN.j = null; MN.plano.add(L[rnd(L.length)]); } return mnTick(); } if (!vivoM()) return avisoM('Toque em Apostar para começar.'); const L = [...Array(25).keys()].filter(i => !j.ab.includes(i)); abrirM(L[rnd(L.length)]); }
 // Automático: abre de uma vez as casas escolhidas, rodada após rodada
 async function autoM() {
   const quem = S.eu; let soma = 0; while (MN.rod > 0 && S.eu === quem && S.aba === 'mines') {
     if (MN.v > saldoVivo()) { MN.rod = 0; avisoM('Saldo fake insuficiente. O automático parou.'); break; } const minas = sortearMinas(MN.n), ab = [...MN.plano], boom = ab.find(i => minas.includes(i)), j = { st: 'espera', n: MN.n, v: MN.v, minas, ab: [], id: novoId() }; MN.j = null; mnTick(); await wait(350);
-    const m = multM(MN.n, ab.length), g = boom === undefined ? Math.floor(MN.v * m / 100) : 0, l = g - MN.v; try { await mover(-l); } catch (e) { MN.rod = 0; avisoM(e.message); break; } Object.assign(j, { ab: ab.filter(i => !minas.includes(i)), st: g ? 'ganhou' : 'perdeu', m, g, boom }); MN.j = j; mnSom(g ? 'saque' : 'mina'); MN.rod--; soma += l; mnTick();
+    const m = multM(MN.n, ab.length), g = boom === undefined ? Math.floor(MN.v * m / 100) : 0, l = g - MN.v; try { await mover(-l); } catch (e) { MN.rod = 0; avisoM(e.message); break; } regAp('m' + j.id, 'mines', j.v, `${plural(j.n, 'mina')} · automático com ${plural(ab.length, 'casa')}`, '', j.id); fimAp('m' + j.id, g, g ? `Acertou (${fx(m)})` : 'Achou a mina'); Object.assign(j, { ab: ab.filter(i => !minas.includes(i)), st: g ? 'ganhou' : 'perdeu', m, g, boom }); MN.j = j; mnSom(g ? 'saque' : 'mina'); MN.rod--; soma += l; mnTick();
     if (lerValor(MN.perda) && -soma >= lerValor(MN.perda) || lerValor(MN.ganho) && soma >= lerValor(MN.ganho)) { MN.rod = 0; avisoM('O automático parou: chegou no limite que você colocou.'); } await wait(1300);
   } MN.rod = 0; mnTick();
 }
