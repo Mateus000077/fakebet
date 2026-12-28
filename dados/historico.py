@@ -1,7 +1,7 @@
 # Guarda os resultados dos últimos 14 meses, que alimentam o cálculo das odds: python3 dados/historico.py <historico.json> (lê e atualiza)
 import json, sys, datetime as D, concurrent.futures as F
 from atualizar import pega, placar, quando, LIGAS, SITE, AGORA
-SO_HIST = ['bra.3', 'bra.4', 'bra.copa_do_nordeste', 'bra.camp.pernambucano', 'bra.camp.baiano', 'bra.camp.paranaense', 'eng.3', 'eng.4', 'esp.2', 'ita.2', 'ger.2', 'fra.2', 'por.2', 'ned.2', 'por.taca.portugal', 'ned.cup', 'eng.trophy', 'arg.copa', 'arg.2', 'fifa.cwc', 'uefa.super_cup', 'conmebol.recopa', 'fifa.intercontinental_cup', 'chi.1', 'uru.1', 'col.1', 'par.1', 'ecu.1', 'per.1', 'bol.1', 'ven.1', 'aut.1', 'gre.1', 'sui.1', 'den.1', 'nor.1', 'swe.1', 'cze.1', 'fifa.worldq.uefa', 'fifa.worldq.conmebol', 'fifa.worldq.afc', 'fifa.worldq.caf', 'fifa.worldq.concacaf', 'uefa.nations', 'afc.champions', 'concacaf.champions', 'concacaf.leagues.cup']
+SO_HIST = ['bra.3', 'bra.4', 'bra.camp.pernambucano', 'bra.camp.baiano', 'bra.camp.paranaense', 'por.2', 'arg.2', 'fifa.cwc', 'uefa.super_cup', 'fifa.intercontinental_cup', 'sui.1', 'nor.1', 'swe.1', 'cze.1', 'fifa.worldq.uefa', 'fifa.worldq.conmebol', 'fifa.worldq.afc', 'fifa.worldq.caf', 'fifa.worldq.concacaf', 'uefa.nations', 'concacaf.leagues.cup']
 def meses(n):
     y, m = AGORA.year, AGORA.month
     for _ in range(n): yield f'{y}{m:02d}'; y, m = (y - 1, 12) if m == 1 else (y, m - 1)

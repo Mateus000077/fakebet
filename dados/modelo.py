@@ -4,7 +4,7 @@
 # Tênis: pontuação Elo por jogador, com peso maior para quem jogou menos.
 import math, datetime as D, collections as C
 CFG = dict(meia=240, k=6.0, kl=8.0, passos=60, rho=-0.07, fav=1.1, tot=.6)
-COPAS = ('uefa.', 'conmebol.', 'fifa.', 'afc.', 'concacaf.', 'eng.fa', 'eng.league_cup', 'eng.trophy', 'esp.copa', 'esp.super', 'ita.coppa', 'ita.super', 'ger.dfb', 'fra.coupe', 'por.taca', 'ned.cup', 'bra.copa', 'bra.super', 'bra.camp', 'arg.copa')
+COPAS = ('uefa.', 'conmebol.', 'fifa.', 'afc.', 'concacaf.', 'eng.fa', 'eng.league_cup', 'eng.trophy', 'esp.copa', 'esp.super', 'ita.coppa', 'ita.super', 'ger.dfb', 'fra.coupe', 'ned.cup', 'bra.copa', 'bra.super', 'bra.camp', 'arg.copa', 'por.taca', 'caf.')
 copa = lambda s: s.startswith(COPAS)
 dia = lambda s: D.date.fromisoformat(s).toordinal()
 

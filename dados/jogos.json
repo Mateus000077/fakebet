@@ -1040,6 +1040,193 @@
       61
      ],
      "status": "agendado"
+    },
+    "ttbl27-19": {
+     "alvo": 3,
+     "casa": "Mühlhausen",
+     "fora": "Ochsenhausen",
+     "ini": "2027-02-07T14:00:00Z",
+     "p": [
+      39,
+      61
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-20": {
+     "alvo": 3,
+     "casa": "Fulda-Maberzell",
+     "fora": "Saarbrücken",
+     "ini": "2027-02-07T14:30:00Z",
+     "p": [
+      44,
+      56
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-21": {
+     "alvo": 3,
+     "casa": "Borussia Düsseldorf",
+     "fora": "Grenzau",
+     "ini": "2027-02-07T15:00:00Z",
+     "p": [
+      74,
+      26
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-22": {
+     "alvo": 3,
+     "casa": "Borussia Dortmund",
+     "fora": "Werder Bremen",
+     "ini": "2027-02-07T16:00:00Z",
+     "p": [
+      47,
+      53
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-23": {
+     "alvo": 3,
+     "casa": "Bad Homburg",
+     "fora": "Grünwettersbach",
+     "ini": "2027-02-08T18:00:00Z",
+     "p": [
+      55,
+      45
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-24": {
+     "alvo": 3,
+     "casa": "Bergneustadt",
+     "fora": "Bad Königshofen",
+     "ini": "2027-02-08T18:30:00Z",
+     "p": [
+      56,
+      44
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-25": {
+     "alvo": 3,
+     "casa": "Werder Bremen",
+     "fora": "Bad Homburg",
+     "ini": "2027-02-10T17:00:00Z",
+     "p": [
+      55,
+      45
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-26": {
+     "alvo": 3,
+     "casa": "Bad Königshofen",
+     "fora": "Fulda-Maberzell",
+     "ini": "2027-02-11T17:00:00Z",
+     "p": [
+      44,
+      56
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-27": {
+     "alvo": 3,
+     "casa": "Ochsenhausen",
+     "fora": "Borussia Düsseldorf",
+     "ini": "2027-02-11T17:00:00Z",
+     "p": [
+      46,
+      54
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-28": {
+     "alvo": 3,
+     "casa": "Grenzau",
+     "fora": "Grünwettersbach",
+     "ini": "2027-02-11T17:15:00Z",
+     "p": [
+      49,
+      51
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-29": {
+     "alvo": 3,
+     "casa": "Grünwettersbach",
+     "fora": "Werder Bremen",
+     "ini": "2027-02-13T16:00:00Z",
+     "p": [
+      47,
+      53
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-30": {
+     "alvo": 3,
+     "casa": "Bergneustadt",
+     "fora": "Ochsenhausen",
+     "ini": "2027-02-14T12:00:00Z",
+     "p": [
+      39,
+      61
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-31": {
+     "alvo": 3,
+     "casa": "Borussia Dortmund",
+     "fora": "Mühlhausen",
+     "ini": "2027-02-14T12:30:00Z",
+     "p": [
+      52,
+      48
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-32": {
+     "alvo": 3,
+     "casa": "Borussia Düsseldorf",
+     "fora": "Saarbrücken",
+     "ini": "2027-02-14T13:00:00Z",
+     "p": [
+      58,
+      42
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-33": {
+     "alvo": 3,
+     "casa": "Bad Homburg",
+     "fora": "Fulda-Maberzell",
+     "ini": "2027-02-14T14:30:00Z",
+     "p": [
+      50,
+      50
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-34": {
+     "alvo": 3,
+     "casa": "Bad Königshofen",
+     "fora": "Grenzau",
+     "ini": "2027-02-14T16:00:00Z",
+     "p": [
+      52,
+      48
+     ],
+     "status": "agendado"
+    },
+    "ttbl27-35": {
+     "alvo": 3,
+     "casa": "Saarbrücken",
+     "fora": "Grünwettersbach",
+     "ini": "2027-02-28T14:30:00Z",
+     "p": [
+      66,
+      34
+     ],
+     "status": "agendado"
     }
    },
    "liga": "Bundesliga de tênis de mesa (TTBL)",
@@ -2150,6 +2337,56 @@
    },
    "liga": "United Cup",
    "ord": 2
+  },
+  "mesa-pokal": {
+   "esp": "mesa",
+   "liga": "Copa da Alemanha de tênis de mesa",
+   "ord": 2,
+   "jogos": {
+    "pokal27-1": {
+     "alvo": 3,
+     "casa": "Borussia Dortmund",
+     "fora": "Saarbrücken",
+     "ini": "2027-01-03T10:00:00Z",
+     "p": [
+      36,
+      64
+     ],
+     "status": "agendado"
+    },
+    "pokal27-2": {
+     "alvo": 3,
+     "casa": "Fulda-Maberzell",
+     "fora": "Werder Bremen",
+     "ini": "2027-01-03T10:00:00Z",
+     "p": [
+      50,
+      50
+     ],
+     "status": "agendado"
+    }
+   }
+  },
+  "tenis-six-kings": {
+   "esp": "tenis",
+   "liga": "Six Kings Slam (exibição)",
+   "ord": 39,
+   "jogos": {
+    "sr-78222384": {
+     "casa": "Carlos Alcaraz",
+     "fora": "Lorenzo Musetti",
+     "ini": "2026-12-28T16:30:00Z",
+     "status": "agendado",
+     "alvo": 2
+    },
+    "sr-78224726": {
+     "casa": "Alexander Zverev",
+     "fora": "Novak Djokovic",
+     "ini": "2026-12-28T18:00:00Z",
+     "status": "agendado",
+     "alvo": 2
+    }
+   }
   }
  }
 }

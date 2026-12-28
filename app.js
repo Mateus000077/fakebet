@@ -232,13 +232,14 @@ function lerTenis(c, j) {
   return /CANCEL/.test(st.name) ? { status: 'cancelado' } : st.state === 'in' ? { status: 'ao_vivo', gc: g[0], gf: g[1], stats: { sets } } : null;
 }
 let vendo = false;
+let volta = 0;
 async function placaresAoVivo() {
   if (vendo || document.hidden || !S.meta) return; vendo = true;
   try {
     const J = Object.values(S.jogos).filter(j => { const h = (Date.now() - new Date(j.ini)) / 36e5; return j.esp !== 'mesa' && !j.semHora && h > -.2 && h < 240 && j.status !== 'encerrado' && j.status !== 'cancelado'; }), P = {};
     const comAp = new Set(Object.values(S.apostas).filter(b => b.st === 'pendente').flatMap(b => b.sels.map(s => s.j))); J.sort((a, b) => comAp.has(b.id) - comAp.has(a.id) || new Date(b.ini) - new Date(a.ini)); // primeiro os jogos com aposta
     for (const j of J) { const d = diaET(j.ini); if (j.esp === 'futebol') { if (j.sl && j.es) (P[`soccer/${j.sl}/scoreboard?dates=${d}&limit=300`] ||= []).push(j); } else for (const t of ['atp', 'wta']) (P[`tennis/${t}/scoreboard?dates=${d}&limit=200`] ||= []).push(j); }
-    const U = Object.keys(P).slice(0, 24); let mudou = false;
+    const K = Object.keys(P), B = K.filter(u => P[u].some(j => comAp.has(j.id))), O = K.filter(u => !B.includes(u)), v0 = O.length ? volta % O.length : 0, U = [...B, ...O.slice(v0), ...O.slice(0, v0)].slice(0, 24); volta += Math.max(1, 24 - B.length); // o resto em rodízio let mudou = false;
     await Promise.all(U.map(async u => {
       try {
         const r = await fetch(FONTE + u); if (!r.ok) return; const E = (await r.json()).events || [];
