@@ -34,11 +34,29 @@ function resUl(a, x, id) {
 }
 
 // Tela do Adm
-const AU = { id: null, L: null, ap: null, res: {}, fora: [], max: 5 };
+const AU = { id: null, L: null, ap: null, res: {}, fora: [], max: 10, h: false };
 function ligarUlt() { // só ouve o jogador que está aberto na tela
-  const id = S.aba === 'adm' && eu()?.adm && AD.id || null; if (id === AU.id) return; AU.fora.splice(0).forEach(f => f()); Object.assign(AU, { id, L: null, ap: null, res: {}, max: 5 }); if (!id) return;
+  const id = S.aba === 'adm' && eu()?.adm && AD.id || null; if (id === AU.id) return; AU.fora.splice(0).forEach(f => f()); Object.assign(AU, { id, L: null, ap: null, res: {}, max: 10, h: false }); if (!id) return;
   const g = f => s => { if (AU.id !== id) return; f(s); render(); }, e = k => x => { console.warn(x); if (AU.id === id) { AU[k] ||= []; render(); } };
-  AU.fora = [db.doc('salas/ult_' + id).onSnapshot(g(s => { AU.L = s.data()?.L || []; conferirUl(); }), e('L')), db.collection('apostas').where('conta', '==', id).limit(300).onSnapshot(g(s => { AU.ap = s.docs.map(d => ({ ...d.data(), id: d.id })); }), e('ap'))];
+  AU.fora = [db.doc('salas/ult_' + id).onSnapshot(g(s => { const d = s.data(); AU.L = d?.L || []; AU.h = !!d?.h; conferirUl(); if (!AU.h) buscarAntigas(id); }), e('L')), db.collection('apostas').where('conta', '==', id).limit(300).onSnapshot(g(s => { AU.ap = s.docs.map(d => ({ ...d.data(), id: d.id })); }), e('ap'))];
+}
+// Apostas de cassino e Truco feitas antes deste registro existir: procura uma vez por jogador nos documentos de cada jogo e guarda no registro
+const buscando = new Set();
+async function buscarAntigas(id) {
+  if (buscando.has(id)) return; buscando.add(id); const V = [], tenta = async f => { try { await f(); } catch (e) { console.warn(e); return false; } return true; }, le = async p => (await db.doc(p).get()).data(), NOME = firebase.firestore.FieldPath.documentId();
+  // o código do documento começa pela rodada, então dá para pedir só as mais novas; se vier pouco, olha mais para trás
+  const novas = async (col, pre, r, passos) => { let D = []; for (const n of passos) { const a = pre + Math.max(0, r - n); D = (await db.collection(col).where('conta', '==', id).where(NOME, '>=', a).where(NOME, '<=', pre + r + '_~').limit(500).get()).docs.map(d => ({ ...d.data(), id: d.id })); if (D.length >= 10) break; } return D; };
+  const ok = await Promise.all([
+    tenta(async () => { for (const x of (await novas('bacap', '', rodadaAgora(), [240, 2880, 20160, 86400])).filter(totAp).sort((a, b) => b.r - a.r).slice(0, 15)) { const d = x.pago === undefined ? 0 : (await le('bacrod/' + x.r))?.d; V.push({ i: 'b' + x.r, g: 'bacbo', v: totAp(x), d: ['j', 'b', 'e'].filter(k => x[k]).map(k => `${AREA[k]} ${real(x[k])}`).join(' · '), q: 'bacap/' + x.id, k: x.r, em: x.r * 30000, p: x.pago, r: d ? `Deu Jogador ${d[0] + d[1]} × ${d[2] + d[3]} Banca` : '' }); } }),
+    tenta(async () => { for (const x of (await novas('rolap', '', rRod(), [200, 2160, 15120, 64800])).filter(x => somaR(x.ap)).sort((a, b) => b.r - a.r).slice(0, 15)) { const n = x.pago === undefined ? undefined : (await le('rolrod/' + x.r))?.n; V.push({ i: 'r' + x.r, g: 'roleta', v: somaR(x.ap), d: Object.entries(x.ap).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${nomeAp(k)} ${real(v)}`).join(' · '), q: 'rolap/' + x.id, k: x.r, em: x.r * RD * 1000, p: x.pago, r: n === undefined ? '' : `Caiu no ${n}` }); } }),
+    tenta(async () => { const n = (await le('salas/aviao'))?.n; if (!n) return; const base = 10 ** (String(n).length - 1); for (const x of (await novas('salas', 'av_', n, [100, 400, 3000].map(k => Math.min(k, n - base)))).filter(x => x.st === 'av' && !x.cancel).sort((a, b) => b.ini - a.ini).slice(0, 20)) V.push({ i: 'salas/' + x.id, g: 'aviao', v: x.v, d: x.alvo ? `Saque automático em ${fx(x.alvo)}` : 'Saque manual', q: 'salas/' + x.id, k: x.n, em: x.ini, p: x.pago, r: x.m ? `Sacou em ${fx(x.m)}` : x.pago === undefined ? '' : `O avião foi embora em ${fx(x.x)}` }); }),
+    tenta(async () => { const x = await le('salas/min_' + id), em = parseInt(String(x?.id).slice(0, 8), 36); if (!x || !(em > 1.7e12 && em <= Date.now())) return; const n = x.ab ? x.ab.split(',').length : 0; V.push({ i: 'm' + x.id, g: 'mines', v: x.v, d: plural(x.n, 'mina'), q: 'salas/min_' + id, k: x.id, em, p: x.st === 'jogando' ? undefined : x.g || 0, r: x.st === 'jogando' ? '' : x.g ? `Sacou com ${plural(n, 'estrela')}` : 'Achou a mina' }); }),
+    tenta(async () => { const x = await le('salas/fs_' + id); if (!x || !totE(x)) return; V.push({ i: 'e' + x.r, g: 'estudio', v: totE(x), d: ['c', 'f', 'e'].filter(k => x[k]).map(k => `${NOMEE[k]} ${real(x[k])}`).join(' · '), q: 'salas/fs_' + id, k: x.r, em: x.r * EST, p: x.pago, r: '' }); }),
+    tenta(async () => { for (const s of (await db.collection('mesas').orderBy('em', 'desc').limit(60).get()).docs) { const m = { ...s.data(), id: s.id }; if (!m.js?.some(j => j.id === id) || m.st === 'cancelada') continue; const x = resUl({ g: 'truco' }, m, id); V.push({ i: 't' + m.id, g: 'truco', v: m.valor, d: descTr(m, id), q: 'mesas/' + m.id, k: m.id, em: m.em, p: x?.p ?? undefined, r: x?.r || '' }); } })
+  ]);
+  const L = JSON.parse(JSON.stringify(V.map(x => ({ ...x, d: corta(x.d) })))), h = ok.every(Boolean) ? { h: 1 } : {}, p = 'salas/ult_' + id, junta = A => { const tem = new Set((A || []).map(x => x.i)); return [...(A || []), ...L.filter(x => !tem.has(x.i))].sort((a, b) => b.em - a.em).slice(0, ULMAX); };
+  if (AU.id === id) { AU.h = true; AU.L = junta(AU.L); render(); }
+  await tenta(async () => { if (!await mexer(p, d => ({ L: junta(d.L), ...h }))) await criarSe(p, { st: 'ult', L: junta(), ...h }); });
 }
 async function conferirUl() { // aposta que ficou sem resultado porque a pessoa fechou o site antes
   const id = AU.id; if (!id) return; for (const a of AU.L || []) if (a.p === undefined && a.q && Date.now() - a.em > 60000 && !AU.res[a.i]) { AU.res[a.i] = 1; try { const x = resUl(a, (await db.doc(a.q).get()).data(), id); if (AU.id !== id) return; AU.res[a.i] = x; if (x) render(); } catch (e) { console.warn(e); AU.res[a.i] = null; } }
@@ -54,7 +72,9 @@ function cardUl(b) {
   const num = [['Apostou', real(v)], ...(esp ? [['Odd', num2(b.odd)]] : []), p === undefined ? esp ? ['Pode ganhar', real(b.ret)] : null : p === null ? null : ['Recebeu', real(p)], p === undefined || p === null ? null : [p >= v ? 'Lucro' : 'Prejuízo', real(Math.abs(p - v)), p > v ? 'vd' : p < v ? 'vm' : '']].filter(Boolean);
   return `<article class="ula ${st}"><header><b>${jogo}</b><span class="tag ${st}">${tx}</span></header><time class="mono">${quando(b.em)}</time>${meio}<dl>${num.map(([a, x, c]) => `<div><dt>${a}</dt><dd class="mono ${c || ''}">${x}</dd></div>`).join('')}</dl></article>`;
 }
+const VIS = [['cas', '🎰 Cassino e Truco'], ['esp', '⚽ Esportes'], ['conta', '💰 Saldo e conta']];
+const abasUl = () => `<div class="ulab">${VIS.map(([k, n]) => `<button class="${AD.ver === k ? 'on' : ''}" data-a="adver" data-v="${k}" aria-pressed="${AD.ver === k}">${n}</button>`).join('')}</div>`;
 function ultimasAp(c) {
-  if (AU.id !== c.id || !AU.L || !AU.ap) return '<h4 class="ulh">Últimas apostas</h4><p class="nada">Carregando apostas...</p>'; const T = [...AU.L, ...AU.ap].sort((a, b) => b.em - a.em), L = T.slice(0, AU.max);
-  return `<h4 class="ulh">Últimas apostas</h4><div class="ull">${L.map(cardUl).join('') || '<p class="nada">Nenhuma aposta registrada ainda.</p>'}</div>${T.length > L.length ? `<button class="chip vdt maisj" data-a="admais">Mostrar mais apostas (${T.length - L.length})</button>` : ''}`;
+  const cas = AD.ver === 'cas', F = AU.id === c.id && (cas ? AU.L : AU.ap); if (!F || cas && !AU.h && !F.length) return '<p class="nada">Carregando apostas...</p>'; const T = [...F].sort((a, b) => b.em - a.em), L = T.slice(0, AU.max);
+  return `<h4 class="ulh">${T.length > 1 ? `Últimas ${L.length} apostas` : 'Últimas apostas'}</h4><div class="ull">${L.map(cardUl).join('') || `<p class="nada">Nenhuma aposta ${cas ? 'de cassino ou Truco' : 'esportiva'} registrada.</p>`}</div>${T.length > L.length ? `<button class="chip vdt maisj" data-a="admais">Mostrar mais apostas (${T.length - L.length})</button>` : ''}`;
 }
