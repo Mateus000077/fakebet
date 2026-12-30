@@ -2418,15 +2418,47 @@
      "casa": "Carlos Alcaraz",
      "fora": "Alexander Zverev",
      "ini": "2026-12-30T16:30:00Z",
-     "status": "agendado",
-     "alvo": 2
+     "status": "encerrado",
+     "alvo": 2,
+     "gc": 2,
+     "gf": 0,
+     "stats": {
+      "sets": [
+       {
+        "a": 6,
+        "b": 3
+       },
+       {
+        "a": 6,
+        "b": 1
+       }
+      ]
+     }
     },
     "six26-final": {
      "casa": "Novak Djokovic",
      "fora": "Lorenzo Musetti",
      "ini": "2026-12-30T18:00:00Z",
-     "status": "agendado",
-     "alvo": 2
+     "status": "encerrado",
+     "alvo": 2,
+     "gc": 1,
+     "gf": 2,
+     "stats": {
+      "sets": [
+       {
+        "a": 2,
+        "b": 6
+       },
+       {
+        "a": 7,
+        "b": 5
+       },
+       {
+        "a": 6,
+        "b": 7
+       }
+      ]
+     }
     }
    }
   }
